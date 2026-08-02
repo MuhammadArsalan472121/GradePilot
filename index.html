@@ -1,0 +1,5793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cambridge Result Management System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+
+/* ==================================================
+GLOBAL VARIABLES
+================================================== */
+
+:root{
+
+    --primary:#123f62;
+    --primary-dark:#0b2d47;
+    --primary-light:#1976b8;
+
+    --success:#169873;
+    --danger:#dc3545;
+    --warning:#f0a202;
+    --info:#1389b2;
+
+    --background:#eef3f8;
+    --surface:#ffffff;
+    --surface-soft:#f7f9fc;
+
+    --text:#263645;
+    --text-muted:#718096;
+
+    --border:#dce4ec;
+
+    --shadow:
+    0 6px 22px rgba(20,46,70,.09);
+
+    --radius:14px;
+
+}
+
+/* ==================================================
+DARK THEME VARIABLES
+================================================== */
+
+body.dark-mode{
+
+    --primary:#1f6c9f;
+    --primary-dark:#123d5d;
+    --primary-light:#348ec6;
+
+    --background:#111827;
+    --surface:#1f2937;
+    --surface-soft:#182231;
+
+    --text:#f3f4f6;
+    --text-muted:#aeb8c6;
+
+    --border:#364152;
+
+    --shadow:
+    0 8px 24px rgba(0,0,0,.28);
+
+}
+
+/* ==================================================
+RESET
+================================================== */
+
+*{
+
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+
+}
+
+html{
+
+    scroll-behavior:smooth;
+
+}
+
+body{
+
+    min-height:100vh;
+    background:var(--background);
+    color:var(--text);
+    font-family:"Poppins",Arial,sans-serif;
+    transition:
+    background .25s ease,
+    color .25s ease;
+
+}
+
+/* page background image (GPARTS) with blur and opacity */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:url('assets/GPARTS.png') center/cover no-repeat;
+    opacity:.8;
+    filter:blur(5px);
+    pointer-events:none;
+    z-index:-1;
+}
+
+.loading-overlay{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(18,63,98,0.95);
+    backdrop-filter:blur(4px);
+    z-index:9999;
+    opacity:1;
+    transition:opacity .4s ease;
+}
+
+.loading-overlay.hidden{
+    opacity:0;
+    pointer-events:none;
+}
+
+.loading-card{
+    width:min(580px,calc(100% - 40px));
+    padding:32px 24px;
+    border-radius:24px;
+    text-align:center;
+    background:rgba(255,255,255,0.12);
+    box-shadow:0 28px 80px rgba(0,0,0,0.24);
+    border:1px solid rgba(255,255,255,0.18);
+    backdrop-filter:blur(12px);
+}
+
+.loading-logo{
+    width:520px;
+    height:520px;
+    object-fit:contain;
+    margin:0 auto 20px;
+}
+
+.loading-text{
+    font-size:24px;
+    font-weight:700;
+    color:#ffffff;
+    margin-bottom:8px;
+}
+
+.loading-subtext{
+    font-size:14px;
+    color:rgba(255,255,255,0.82);
+}
+
+button,
+input,
+select{
+
+    font:inherit;
+
+}
+
+button{
+
+    cursor:pointer;
+
+}
+
+/* ==================================================
+APPLICATION LAYOUT
+================================================== */
+
+.app-layout{
+
+    display:flex;
+    min-height:100vh;
+
+}
+
+/* ==================================================
+SIDEBAR
+================================================== */
+
+.sidebar{
+
+    width:290px;
+    min-width:290px;
+    height:100vh;
+    position:sticky;
+    top:0;
+
+    display:flex;
+    flex-direction:column;
+
+    color:#ffffff;
+
+    background:
+    linear-gradient(
+        180deg,
+        var(--primary-dark) 0%,
+        var(--primary) 100%
+    );
+
+    box-shadow:
+    8px 0 25px rgba(7,38,60,.12);
+
+    z-index:50;
+
+}
+
+.sidebar-brand{
+
+    min-height:90px;
+    padding:20px;
+
+    display:flex;
+    align-items:center;
+    gap:14px;
+
+    border-bottom:
+    1px solid rgba(255,255,255,.12);
+
+}
+
+.sidebar-logo{
+
+    width:50px;
+    height:50px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    flex-shrink:0;
+
+    border-radius:14px;
+
+    background:
+    rgba(255,255,255,.13);
+
+    font-size:24px;
+
+}
+
+.sidebar-brand-text h2{
+
+    font-size:18px;
+    font-weight:600;
+    line-height:1.3;
+
+}
+
+.sidebar-brand-text p{
+
+    margin-top:3px;
+    font-size:11px;
+    color:rgba(255,255,255,.72);
+
+}
+
+/* ==================================================
+SESSION SIDEBAR HEADER
+================================================== */
+
+.sessions-heading{
+
+    padding:20px 18px 12px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+}
+
+.sessions-heading h3{
+
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.3px;
+
+}
+
+.icon-circle-button{
+
+    width:39px;
+    height:39px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    border:none;
+    border-radius:50%;
+
+    color:#ffffff;
+    background:var(--success);
+
+    transition:
+    transform .2s ease,
+    background .2s ease;
+
+}
+
+.icon-circle-button:hover{
+
+    transform:translateY(-2px);
+    background:#0f7f60;
+
+}
+
+/* ==================================================
+SESSION LIST
+================================================== */
+
+.session-list{
+
+    flex:1;
+    overflow-y:auto;
+    list-style:none;
+
+    padding:0 12px 20px;
+
+}
+
+.session-list::-webkit-scrollbar{
+
+    width:6px;
+
+}
+
+.session-list::-webkit-scrollbar-thumb{
+
+    background:rgba(255,255,255,.25);
+    border-radius:10px;
+
+}
+
+.session-item{
+
+    position:relative;
+
+    margin-bottom:7px;
+    padding:13px 14px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    transition:
+    background .2s ease,
+    transform .2s ease;
+
+}
+
+.session-item:hover{
+
+    background:rgba(255,255,255,.10);
+    transform:translateX(2px);
+
+}
+
+.session-item.active{
+
+    background:rgba(255,255,255,.18);
+
+}
+
+.session-item.active::before{
+
+    content:"";
+
+    position:absolute;
+    left:0;
+    top:10px;
+    bottom:10px;
+
+    width:4px;
+
+    border-radius:0 4px 4px 0;
+
+    background:#5ff0bc;
+
+}
+
+.session-item-title{
+
+    display:block;
+
+    padding-left:4px;
+
+    font-size:14px;
+    font-weight:500;
+
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+
+}
+
+.session-item-meta{
+
+    display:block;
+
+    margin-top:4px;
+    padding-left:4px;
+
+    font-size:11px;
+    color:rgba(255,255,255,.67);
+
+}
+
+/* ==================================================
+SIDEBAR FOOTER
+================================================== */
+
+.sidebar-footer{
+
+    padding:15px;
+
+    border-top:
+    1px solid rgba(255,255,255,.12);
+
+}
+
+.sidebar-footer-button{
+
+    width:100%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+
+    padding:11px 12px;
+
+    border:none;
+    border-radius:9px;
+
+    background:rgba(255,255,255,.10);
+    color:#ffffff;
+
+    transition:background .2s ease;
+
+}
+
+.sidebar-footer-button:hover{
+
+    background:rgba(255,255,255,.18);
+
+}
+
+/* ==================================================
+MAIN CONTENT
+================================================== */
+
+.main-content{
+
+    width:calc(100% - 290px);
+    min-width:0;
+
+}
+
+/* ==================================================
+TOP BAR
+================================================== */
+
+.topbar{
+
+    min-height:90px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+
+    padding:18px 28px;
+
+    background:var(--surface);
+
+    border-bottom:
+    1px solid var(--border);
+
+    box-shadow:
+    0 3px 16px rgba(20,46,70,.05);
+
+    position:sticky;
+    top:0;
+    z-index:40;
+
+}
+
+.topbar-left{
+
+    min-width:0;
+
+}
+
+.topbar-left h1{
+
+    font-size:24px;
+    color:var(--primary);
+    line-height:1.25;
+
+}
+
+
+.current-session-text{
+
+    margin-top:5px;
+
+    font-size:13px;
+    color:var(--text-muted);
+
+}
+
+.current-session-text strong{
+
+    color:var(--text);
+
+}
+
+.topbar-actions{
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+}
+
+.topbar-button{
+
+    min-width:43px;
+    height:43px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:0 13px;
+
+    border:1px solid var(--border);
+    border-radius:10px;
+
+    color:var(--text);
+    background:var(--surface-soft);
+
+    transition:
+    border-color .2s ease,
+    transform .2s ease,
+    background .2s ease;
+
+}
+
+.topbar-button:hover{
+
+    transform:translateY(-2px);
+    border-color:var(--primary-light);
+
+}
+
+.mobile-menu-button{
+
+    display:none;
+
+}
+
+/* ==================================================
+PAGE CONTENT
+================================================== */
+
+.page-content{
+
+    padding:24px;
+
+}
+
+/* ==================================================
+STATISTICS GRID
+================================================== */
+
+.statistics-grid{
+
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;
+
+}
+
+.stat-card{
+
+    position:relative;
+    overflow:hidden;
+
+    min-height:132px;
+
+    display:flex;
+    align-items:center;
+    gap:17px;
+
+    padding:20px;
+
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+
+    background:var(--surface);
+
+    box-shadow:var(--shadow);
+
+}
+
+.stat-card::after{
+
+    content:"";
+
+    position:absolute;
+    width:95px;
+    height:95px;
+
+    right:-25px;
+    bottom:-30px;
+
+    border-radius:50%;
+
+    background:
+    rgba(25,118,184,.07);
+
+}
+
+.stat-icon{
+
+    width:58px;
+    height:58px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    flex-shrink:0;
+
+    border-radius:15px;
+
+    color:#ffffff;
+    background:var(--primary);
+
+    font-size:24px;
+
+}
+
+.stat-icon.success{
+
+    background:var(--success);
+
+}
+
+.stat-icon.warning{
+
+    background:var(--warning);
+
+}
+
+.stat-icon.info{
+
+    background:var(--info);
+
+}
+
+.stat-details{
+
+    position:relative;
+    z-index:2;
+
+}
+
+.stat-details h2{
+
+    font-size:25px;
+    font-weight:700;
+    line-height:1.2;
+
+}
+
+.stat-details p{
+
+    margin-top:5px;
+
+    color:var(--text-muted);
+    font-size:13px;
+
+}
+
+/* ==================================================
+CONTENT PANELS
+================================================== */
+
+.panel{
+
+    margin-top:22px;
+
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+
+    background:var(--surface);
+
+    box-shadow:var(--shadow);
+
+}
+
+.panel-header{
+
+    min-height:70px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+
+    padding:16px 20px;
+
+    border-bottom:
+    1px solid var(--border);
+
+}
+
+.panel-title{
+
+    display:flex;
+    align-items:center;
+    gap:11px;
+
+}
+
+.panel-title-icon{
+
+    width:41px;
+    height:41px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:10px;
+
+    color:#ffffff;
+    background:var(--primary);
+
+}
+
+.panel-title h2{
+
+    font-size:18px;
+    font-weight:600;
+
+}
+
+.panel-title p{
+
+    margin-top:2px;
+
+    font-size:12px;
+    color:var(--text-muted);
+
+}
+
+.panel-body{
+
+    padding:20px;
+
+}
+
+/* ==================================================
+FORM ELEMENTS
+================================================== */
+
+.form-grid{
+
+    display:grid;
+    grid-template-columns:repeat(5,minmax(150px,1fr));
+    gap:15px;
+
+}
+
+.form-group{
+
+    min-width:0;
+
+}
+
+.form-group.full-width{
+
+    grid-column:span 2;
+
+}
+
+.form-label{
+
+    display:block;
+
+    margin-bottom:7px;
+
+    font-size:12px;
+    font-weight:500;
+    color:var(--text-muted);
+
+}
+
+.form-control{
+
+    width:100%;
+    height:43px;
+
+    padding:0 12px;
+
+    border:1px solid var(--border);
+    border-radius:9px;
+
+    outline:none;
+
+    color:var(--text);
+    background:var(--surface-soft);
+
+    transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
+
+}
+
+.form-control:focus{
+
+    border-color:var(--primary-light);
+
+    box-shadow:
+    0 0 0 3px rgba(25,118,184,.12);
+
+    background:var(--surface);
+
+}
+
+.form-control:disabled{
+
+    cursor:not-allowed;
+    opacity:.58;
+
+}
+
+.form-help{
+
+    display:block;
+
+    margin-top:5px;
+
+    font-size:10px;
+    color:var(--text-muted);
+
+}
+
+/* ==================================================
+GENERAL BUTTONS
+================================================== */
+
+.button-row{
+
+    margin-top:20px;
+
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+
+}
+
+.btn{
+
+    min-height:42px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:9px 16px;
+
+    border:none;
+    border-radius:9px;
+
+    font-weight:500;
+
+    transition:
+    transform .2s ease,
+    opacity .2s ease,
+    box-shadow .2s ease;
+
+}
+
+.btn:hover{
+
+    transform:translateY(-2px);
+
+}
+
+.btn-primary{
+
+    color:#ffffff;
+    background:var(--primary);
+
+}
+
+.btn-success{
+
+    color:#ffffff;
+    background:var(--success);
+
+}
+
+.btn-danger{
+
+    color:#ffffff;
+    background:var(--danger);
+
+}
+
+.btn-warning{
+
+    color:#ffffff;
+    background:var(--warning);
+
+}
+
+.btn-secondary{
+
+    color:var(--text);
+    background:var(--surface-soft);
+    border:1px solid var(--border);
+
+}
+
+.btn-sm{
+
+    min-height:34px;
+    padding:6px 10px;
+    font-size:12px;
+
+}
+
+/* ==================================================
+TABLE TOOLBAR
+================================================== */
+
+.table-toolbar{
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+
+}
+
+.search-wrapper{
+
+    position:relative;
+    width:300px;
+    max-width:100%;
+
+}
+
+.search-wrapper i{
+
+    position:absolute;
+    left:13px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:var(--text-muted);
+
+}
+
+.search-input{
+
+    width:100%;
+    height:42px;
+
+    padding:0 13px 0 39px;
+
+    border:1px solid var(--border);
+    border-radius:9px;
+
+    outline:none;
+
+    color:var(--text);
+    background:var(--surface-soft);
+
+}
+
+.search-input:focus{
+
+    border-color:var(--primary-light);
+
+}
+
+.toolbar-actions{
+
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+
+}
+
+/* ==================================================
+TABLE
+================================================== */
+
+.table-container{
+
+    width:100%;
+    overflow-x:auto;
+
+}
+
+.result-table{
+
+    width:100%;
+    min-width:1420px;
+
+    border-collapse:collapse;
+
+}
+
+.result-table th,
+.result-table td{
+
+    padding:12px 10px;
+
+    border-bottom:
+    1px solid var(--border);
+
+    text-align:center;
+    vertical-align:middle;
+
+    font-size:12px;
+
+}
+
+.result-table th{
+
+    position:sticky;
+    top:0;
+
+    color:#ffffff;
+    background:var(--primary);
+
+    font-weight:600;
+
+}
+
+.result-table td.name-cell{
+
+    min-width:190px;
+    text-align:left;
+    font-weight:500;
+
+}
+
+.result-table tbody tr{
+
+    transition:background .18s ease;
+
+}
+
+.result-table tbody tr:hover{
+
+    background:var(--surface-soft);
+
+}
+
+.empty-table-message{
+
+    padding:35px !important;
+
+    color:var(--text-muted);
+
+}
+
+.grade-cell{
+
+    font-weight:600;
+
+}
+
+.gpa-badge{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    min-width:56px;
+
+    padding:5px 9px;
+
+    border-radius:20px;
+
+    color:#ffffff;
+    background:var(--primary);
+
+    font-weight:600;
+
+}
+
+.rank-badge{
+
+    width:31px;
+    height:31px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    color:#ffffff;
+    background:var(--warning);
+
+    font-weight:700;
+
+}
+
+.action-buttons{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+
+}
+
+/* ==================================================
+SUMMARY SECTION
+================================================== */
+
+.summary-grid{
+
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+
+}
+
+.summary-list{
+
+    list-style:none;
+
+}
+
+.summary-list li{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:11px 2px;
+
+    border-bottom:
+    1px dashed var(--border);
+
+    font-size:13px;
+
+}
+
+.summary-list li:last-child{
+
+    border-bottom:none;
+
+}
+
+.summary-list strong{
+
+    color:var(--primary);
+
+}
+
+.grade-distribution{
+
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+
+}
+
+.distribution-item{
+
+    padding:14px;
+
+    text-align:center;
+
+    border-radius:10px;
+
+    background:var(--surface-soft);
+    border:1px solid var(--border);
+
+}
+
+.distribution-item span{
+
+    display:block;
+
+    font-size:12px;
+    color:var(--text-muted);
+
+}
+
+.distribution-item strong{
+
+    display:block;
+
+    margin-top:4px;
+
+    font-size:20px;
+    color:var(--primary);
+
+}
+
+/* ==================================================
+MODAL
+================================================== */
+
+.modal-overlay{
+
+    position:fixed;
+    inset:0;
+
+    display:none;
+    align-items:center;
+    justify-content:center;
+
+    padding:20px;
+
+    background:
+    rgba(8,23,35,.66);
+
+    z-index:500;
+
+}
+
+.modal-overlay.show{
+
+    display:flex;
+
+}
+
+.modal{
+
+    width:100%;
+    max-width:510px;
+
+    border-radius:15px;
+
+    background:var(--surface);
+
+    box-shadow:
+    0 25px 80px rgba(0,0,0,.30);
+
+    animation:modalOpen .2s ease;
+
+}
+
+@keyframes modalOpen{
+
+    from{
+
+        opacity:0;
+        transform:translateY(15px) scale(.98);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateY(0) scale(1);
+
+    }
+
+}
+
+.modal-header{
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:18px 20px;
+
+    border-bottom:
+    1px solid var(--border);
+
+}
+
+.modal-header h3{
+
+    font-size:18px;
+
+}
+
+.modal-close{
+
+    width:37px;
+    height:37px;
+
+    border:none;
+    border-radius:50%;
+
+    color:var(--text);
+    background:var(--surface-soft);
+
+}
+
+.modal-body{
+
+    padding:20px;
+
+}
+
+.modal-footer{
+
+    display:flex;
+    justify-content:flex-end;
+    gap:9px;
+
+    padding:15px 20px;
+
+    border-top:
+    1px solid var(--border);
+
+}
+
+/* ==================================================
+NOTIFICATION
+================================================== */
+
+.notification-container{
+
+    position:fixed;
+    right:20px;
+    top:105px;
+
+    width:330px;
+    max-width:calc(100% - 40px);
+
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+
+    z-index:1000;
+
+}
+
+.notification{
+
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+
+    padding:14px;
+
+    border-radius:11px;
+
+    color:#ffffff;
+    background:var(--primary);
+
+    box-shadow:
+    0 12px 35px rgba(0,0,0,.18);
+
+    animation:notificationIn .25s ease;
+
+}
+
+.notification.success{
+
+    background:var(--success);
+
+}
+
+.notification.danger{
+
+    background:var(--danger);
+
+}
+
+.notification.warning{
+
+    background:var(--warning);
+
+}
+
+@keyframes notificationIn{
+
+    from{
+
+        opacity:0;
+        transform:translateX(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateX(0);
+
+    }
+
+}
+
+/* ==================================================
+RESPONSIVE DESIGN
+================================================== */
+
+@media(max-width:1250px){
+
+    .statistics-grid{
+
+        grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+    }
+
+    .form-grid{
+
+        grid-template-columns:
+        repeat(3,minmax(150px,1fr));
+
+    }
+
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+
+        position:fixed;
+        left:-300px;
+
+        transition:left .25s ease;
+
+    }
+
+    .sidebar.open{
+
+        left:0;
+
+    }
+
+    .main-content{
+
+        width:100%;
+
+    }
+
+    .mobile-menu-button{
+
+        display:inline-flex;
+
+    }
+
+    .topbar{
+
+        padding:15px 18px;
+
+    }
+
+    .topbar-left h1{
+
+        font-size:19px;
+
+    }
+
+    .page-content{
+
+        padding:16px;
+
+    }
+
+    .summary-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+@media(max-width:650px){
+
+    .statistics-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .form-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .form-group.full-width{
+
+        grid-column:span 1;
+
+    }
+
+    .panel-header{
+
+        align-items:flex-start;
+        flex-direction:column;
+
+    }
+
+    .table-toolbar{
+
+        align-items:stretch;
+        flex-direction:column;
+
+    }
+
+    .search-wrapper{
+
+        width:100%;
+
+    }
+
+    .grade-distribution{
+
+        grid-template-columns:
+        repeat(2,1fr);
+
+    }
+
+    .topbar-button span{
+
+        display:none;
+
+    }
+
+}
+
+/* ==================================================
+PRINT STYLES
+================================================== */
+
+@media print{
+
+    body{
+
+        background:#ffffff;
+
+    }
+
+    .sidebar,
+    .topbar-actions,
+    .form-panel,
+    .table-toolbar,
+    .action-column,
+    .notification-container{
+
+        display:none !important;
+
+    }
+
+    .main-content{
+
+        width:100%;
+
+    }
+
+    .topbar{
+
+        position:static;
+
+        box-shadow:none;
+        border-bottom:2px solid #000000;
+
+    }
+
+    .page-content{
+
+        padding:10px;
+
+    }
+
+    .panel,
+    .stat-card{
+
+        box-shadow:none;
+        border:1px solid #b8b8b8;
+
+    }
+
+    .result-table{
+
+        min-width:100%;
+    }
+
+    .result-table th,
+    .result-table td{
+
+        padding:6px 4px;
+        font-size:9px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="loading-overlay" id="pageLoadingOverlay">
+    <div class="loading-card">
+        <img src="assets/GPARTS.png" alt="GPARTS" class="loading-logo">
+        <div class="loading-text">Loading GradePilot</div>
+        <div class="loading-subtext">Preparing your result dashboard...</div>
+    </div>
+</div>
+
+<div class="app-layout">
+
+    <!-- Sidebar starts here -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                <img src="assets/GPLOGO.png" alt="GP Logo" style="width:100%; height:100%; object-fit:contain; border-radius:14px;">
+            </div>
+
+            <div class="sidebar-brand-text">
+
+                <h2 id="sidebarSchoolName">
+                    Result Manager
+                </h2>
+
+                <p>
+                    Cambridge GPA System
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="sessions-heading">
+
+            <h3>
+                Session History
+            </h3>
+
+            <button
+                type="button"
+                class="icon-circle-button"
+                id="newSessionButton"
+                title="Create New Session">
+
+                <i class="fa-solid fa-plus"></i>
+
+            </button>
+
+        </div>
+
+        <ul
+            class="session-list"
+            id="sessionList">
+
+            <!-- Sessions will be generated with JavaScript -->
+
+        </ul>
+
+        <div class="sidebar-footer">
+
+            <button
+                type="button"
+                class="sidebar-footer-button"
+                id="schoolSettingsButton">
+
+                <i class="fa-solid fa-school"></i>
+
+                School Settings
+
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- Main content starts here -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    type="button"
+                    class="topbar-button mobile-menu-button"
+                    id="mobileMenuButton"
+                    title="Open Menu">
+
+                    <i class="fa-solid fa-bars"></i>
+
+                </button>
+
+                <h1 id="mainSchoolName">
+                    Cambridge Result Management System
+                </h1>
+
+                <p class="current-session-text">
+
+					Current Session:
+
+					<strong id="currentSessionName">
+						No Session
+					</strong>
+
+					&nbsp; | &nbsp;
+
+					Examination:
+
+					<strong id="currentExamName">
+						Not Selected
+				</strong>
+
+				</p>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <button
+                    type="button"
+                    class="topbar-button"
+                    id="contactDevButton"
+                    title="Contact Dev Team"
+                    onclick="window.location.href='contact.html'">
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    <span>Contact Dev Team</span>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="topbar-button"
+                    id="renameSessionButton"
+                    title="Rename Current Session">
+
+                    <i class="fa-solid fa-pen"></i>
+
+                    <span>Rename</span>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="topbar-button"
+                    id="darkModeButton"
+                    title="Change Theme">
+
+                    <i class="fa-solid fa-moon"></i>
+
+                </button>
+
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <!-- Statistics -->
+
+            <section class="statistics-grid">
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+
+                        <i class="fa-solid fa-users"></i>
+
+                    </div>
+
+                    <div class="stat-details">
+
+                        <h2 id="totalStudents">
+                            0
+                        </h2>
+
+                        <p>
+                            Total Students
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <div class="stat-icon success">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                    </div>
+
+                    <div class="stat-details">
+
+                        <h2 id="classAverage">
+                            0.00
+                        </h2>
+
+                        <p>
+                            Class Average GPA
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <div class="stat-icon warning">
+
+                        <i class="fa-solid fa-trophy"></i>
+
+                    </div>
+
+                    <div class="stat-details">
+
+                        <h2 id="highestGPA">
+                            0.00
+                        </h2>
+
+                        <p>
+                            Highest GPA
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <div class="stat-icon info">
+
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+
+                    </div>
+
+                    <div class="stat-details">
+
+                        <h2 id="lowestGPA">
+                            0.00
+                        </h2>
+
+                        <p>
+                            Lowest GPA
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- Student Form -->
+
+            <section class="panel form-panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        <div class="panel-title-icon">
+
+                            <i class="fa-solid fa-user-plus"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2 id="studentFormTitle">
+                                Add Student
+                            </h2>
+
+                            <p>
+                                Enter the student grades below
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <form id="studentForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group full-width">
+
+                                <label
+                                    class="form-label"
+                                    for="studentName">
+
+                                    Student Name
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="studentName"
+                                    placeholder="Enter full student name"
+                                    autocomplete="off">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="classLevel">
+
+                                    Class Level
+
+                                </label>
+
+                                <select
+									class="form-control"
+									id="classLevel">
+
+									<option value="O1">
+										O1
+									</option>
+
+									<option value="O2">
+										O2
+									</option>
+
+									<option value="O3">
+										O3
+									</option>
+
+									<option value="AS">
+										AS
+									</option>
+
+									<option value="A2">
+										A2
+									</option>
+
+								</select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="English">
+
+                                    English
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="English">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Islamiyat">
+
+                                    Islamiyat
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Islamiyat">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Urdu">
+
+                                    Urdu
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Urdu">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Pakistan">
+
+                                    Pakistan Studies
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Pakistan">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Chemistry">
+
+                                    Chemistry
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Chemistry">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Physics">
+
+                                    Physics
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Physics">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Maths">
+
+                                    Mathematics
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Maths">
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Computer">
+
+                                    Computer Science
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Computer">
+
+                                </select>
+
+                                <small class="form-help">
+                                    Choose Computer or Biology where applicable.
+                                </small>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    class="form-label"
+                                    for="Biology">
+
+                                    Biology
+
+                                </label>
+
+                                <select
+                                    class="form-control grade-select"
+                                    id="Biology">
+
+                                </select>
+
+                                <small class="form-help">
+                                    Use “-” for a subject not taken.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="button-row">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                id="saveStudentButton">
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Add Student
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="resetStudentFormButton">
+
+                                <i class="fa-solid fa-rotate-left"></i>
+
+                                Reset
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+			            <!-- Student Records Table -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        <div class="panel-title-icon">
+
+                            <i class="fa-solid fa-table-list"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                Student Records
+                            </h2>
+
+                            <p>
+                                Search, edit, delete, import, or export results
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-toolbar">
+
+                        <div class="search-wrapper">
+
+                            <i class="fa-solid fa-magnifying-glass"></i>
+
+                            <input
+                                type="search"
+                                class="search-input"
+                                id="studentSearch"
+                                placeholder="Search student by name">
+
+                        </div>
+
+                        <div class="toolbar-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-sm"
+                                id="importCSVButton">
+
+                                <i class="fa-solid fa-file-import"></i>
+
+                                Import CSV
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-success btn-sm"
+                                id="exportCSVButton">
+
+                                <i class="fa-solid fa-file-excel"></i>
+
+                                Export CSV
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-sm"
+                                id="printButton">
+
+                                <i class="fa-solid fa-print"></i>
+
+                                Print
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-sm"
+                                id="clearSessionButton">
+
+                                <i class="fa-solid fa-broom"></i>
+
+                                Clear Session
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <input
+                        type="file"
+                        id="csvFileInput"
+                        accept=".csv,text/csv"
+                        hidden>
+
+                    <div class="table-container">
+
+                        <table class="result-table" id="studentTable">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        #
+                                    </th>
+
+                                    <th>
+                                        Student Name
+                                    </th>
+
+                                    <th>
+                                        Class
+                                    </th>
+
+                                    <th>
+                                        English
+                                    </th>
+
+                                    <th>
+                                        Islamiyat
+                                    </th>
+
+                                    <th>
+                                        Urdu
+                                    </th>
+
+                                    <th>
+                                        Pak. Studies
+                                    </th>
+
+                                    <th>
+                                        Chemistry
+                                    </th>
+
+                                    <th>
+                                        Physics
+                                    </th>
+
+                                    <th>
+                                        Maths
+                                    </th>
+
+                                    <th>
+                                        Computer
+                                    </th>
+
+                                    <th>
+                                        Biology
+                                    </th>
+
+                                    <th>
+                                        GPA
+                                    </th>
+
+                                    <th>
+                                        Rank
+                                    </th>
+
+                                    <th class="action-column">
+                                        Actions
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="studentTableBody">
+
+                                <tr>
+
+                                    <td
+                                        colspan="15"
+                                        class="empty-table-message">
+
+                                        No student records are available in this session.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Result Summary -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        <div class="panel-title-icon">
+
+                            <i class="fa-solid fa-chart-pie"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                Result Summary
+                            </h2>
+
+                            <p>
+                                Overall session performance and grade distribution
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="summary-grid">
+
+                        <div>
+
+                            <ul class="summary-list">
+
+                                <li>
+
+                                    <span>
+                                        Total Students
+                                    </span>
+
+                                    <strong id="summaryTotalStudents">
+                                        0
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Class Average GPA
+                                    </span>
+
+                                    <strong id="summaryClassAverage">
+                                        0.00
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Highest GPA
+                                    </span>
+
+                                    <strong id="summaryHighestGPA">
+                                        0.00
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Lowest GPA
+                                    </span>
+
+                                    <strong id="summaryLowestGPA">
+                                        0.00
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Top Student
+                                    </span>
+
+                                    <strong id="summaryTopStudent">
+                                        -
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Current Session
+                                    </span>
+
+                                    <strong id="summarySessionName">
+                                        No Session
+                                    </strong>
+
+                                </li>
+								<li>
+
+									<span>
+										Examination
+									</span>
+
+									<strong id="summaryExamName">
+										Not Selected
+									</strong>
+
+								</li>
+
+                            </ul>
+
+                        </div>
+
+                        <div>
+
+                            <div class="grade-distribution">
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        A*
+                                    </span>
+
+                                    <strong id="distributionAStar">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        A
+                                    </span>
+
+                                    <strong id="distributionA">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        B
+                                    </span>
+
+                                    <strong id="distributionB">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        C
+                                    </span>
+
+                                    <strong id="distributionC">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        D
+                                    </span>
+
+                                    <strong id="distributionD">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        E
+                                    </span>
+
+                                    <strong id="distributionE">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        U
+                                    </span>
+
+                                    <strong id="distributionU">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="distribution-item">
+
+                                    <span>
+                                        Not Taken
+                                    </span>
+
+                                    <strong id="distributionDash">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- New Session Modal -->
+
+<div
+    class="modal-overlay"
+    id="newSessionModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Create New Session
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="newSessionModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label
+                    class="form-label"
+                    for="newSessionName">
+
+                    Session Name
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="newSessionName"
+                    placeholder="Example: CAIE 2026 O2">
+
+            </div>
+			<div
+    class="form-group"
+    style="margin-top:16px;">
+
+    <label
+        class="form-label"
+        for="newSessionExamName">
+
+        Exam Name
+
+    </label>
+
+    <select
+        class="form-control"
+        id="newSessionExamName">
+
+        <option value="">
+            Select Examination
+        </option>
+
+        <option value="1st Bi-Monthly">
+            1st Bi-Monthly
+        </option>
+
+        <option value="Mid Year Exam">
+            Mid Year Exam
+        </option>
+
+        <option value="2nd Bi-Monthly">
+            2nd Bi-Monthly
+        </option>
+
+        <option value="End of Year Exam">
+            End of Year Exam
+        </option>
+
+    </select>
+
+</div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="newSessionModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="createSessionButton">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Create Session
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Rename Session Modal -->
+
+<div
+    class="modal-overlay"
+    id="renameSessionModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Rename Session
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="renameSessionModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label
+                    class="form-label"
+                    for="renamedSessionName">
+
+                    New Session Name
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="renamedSessionName"
+                    placeholder="Enter new session name">
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="renameSessionModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="saveRenamedSessionButton">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Name
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- School Settings Modal -->
+
+<div
+    class="modal-overlay"
+    id="schoolSettingsModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                School Settings
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="schoolSettingsModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label
+                    class="form-label"
+                    for="schoolNameInput">
+
+                    School or Institute Name
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="schoolNameInput"
+                    placeholder="Enter school name">
+
+            </div>
+
+            <div
+                class="form-group"
+                style="margin-top:16px;">
+
+                <label
+                    class="form-label"
+                    for="reportTitleInput">
+
+                    Report Title
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="reportTitleInput"
+                    placeholder="Cambridge Result Management System">
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="schoolSettingsModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="saveSchoolSettingsButton">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Settings
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Delete Session Confirmation Modal -->
+
+<div
+    class="modal-overlay"
+    id="deleteSessionModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Delete Current Session
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="deleteSessionModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <p>
+
+                Are you sure you want to delete the current session and all its student records?
+
+            </p>
+
+            <p
+                style="margin-top:10px;color:var(--danger);font-size:13px;">
+
+                This action cannot be undone.
+
+            </p>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="deleteSessionModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-danger"
+                id="confirmDeleteSessionButton">
+
+                <i class="fa-solid fa-trash"></i>
+
+                Delete Session
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Clear Session Confirmation Modal -->
+
+<div
+    class="modal-overlay"
+    id="clearSessionModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Clear Student Records
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="clearSessionModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <p>
+
+                This will remove every student record from the current session.
+
+            </p>
+
+            <p
+                style="margin-top:10px;color:var(--danger);font-size:13px;">
+
+                The session itself will remain available in history.
+
+            </p>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="clearSessionModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-danger"
+                id="confirmClearSessionButton">
+
+                <i class="fa-solid fa-broom"></i>
+
+                Clear Records
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Notification Area -->
+
+<div
+    class="notification-container"
+    id="notificationContainer">
+
+</div>
+
+<script>
+/* ==================================================
+PART 2
+APPLICATION DATA, STORAGE, GPA ENGINE, AND CORE SETUP
+================================================== */
+
+"use strict";
+
+/* ==================================================
+CONSTANTS
+================================================== */
+
+const STORAGE_KEYS = {
+    sessions: "cambridge_result_sessions_v2",
+    activeSessionId: "cambridge_result_active_session_v2",
+    settings: "cambridge_result_settings_v2",
+    theme: "cambridge_result_theme_v2"
+};
+
+const GRADE_VALUES = {
+    "A*": 5,
+    "A": 4.5,
+    "B": 4,
+    "C": 3,
+    "D": 2,
+    "E": 1,
+    "U": 0,
+    "-": null
+};
+
+const GRADE_OPTIONS = [
+    "-",
+    "A*",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "U"
+];
+
+const SUBJECTS = [
+    {
+        key: "English",
+        label: "English"
+    },
+    {
+        key: "Islamiyat",
+        label: "Islamiyat"
+    },
+    {
+        key: "Urdu",
+        label: "Urdu"
+    },
+    {
+        key: "Pakistan",
+        label: "Pakistan Studies"
+    },
+    {
+        key: "Chemistry",
+        label: "Chemistry"
+    },
+    {
+        key: "Physics",
+        label: "Physics"
+    },
+    {
+        key: "Maths",
+        label: "Mathematics"
+    },
+    {
+        key: "Computer",
+        label: "Computer Science"
+    },
+    {
+        key: "Biology",
+        label: "Biology"
+    }
+];
+
+
+
+/* ==================================================
+APPLICATION STATE
+================================================== */
+
+const appState = {
+    sessions: [],
+    activeSessionId: null,
+    editingStudentId: null,
+    searchTerm: "",
+    settings: {
+        schoolName: "Result Manager",
+        reportTitle: "Cambridge Result Management System"
+    }
+};
+
+/* ==================================================
+DOM REFERENCES
+================================================== */
+
+const elements = {
+    sidebar: document.getElementById("sidebar"),
+    mobileMenuButton: document.getElementById("mobileMenuButton"),
+
+    sidebarSchoolName: document.getElementById("sidebarSchoolName"),
+    mainSchoolName: document.getElementById("mainSchoolName"),
+
+	currentSessionName: document.getElementById("currentSessionName"),
+	currentExamName: document.getElementById("currentExamName"),
+
+	summarySessionName: document.getElementById("summarySessionName"),
+	summaryExamName: document.getElementById("summaryExamName"),
+
+    sessionList: document.getElementById("sessionList"),
+    newSessionButton: document.getElementById("newSessionButton"),
+    renameSessionButton: document.getElementById("renameSessionButton"),
+    schoolSettingsButton: document.getElementById("schoolSettingsButton"),
+    darkModeButton: document.getElementById("darkModeButton"),
+
+    studentForm: document.getElementById("studentForm"),
+    studentFormTitle: document.getElementById("studentFormTitle"),
+    studentName: document.getElementById("studentName"),
+    classLevel: document.getElementById("classLevel"),
+    saveStudentButton: document.getElementById("saveStudentButton"),
+    resetStudentFormButton: document.getElementById("resetStudentFormButton"),
+
+    studentSearch: document.getElementById("studentSearch"),
+    studentTableBody: document.getElementById("studentTableBody"),
+
+    importCSVButton: document.getElementById("importCSVButton"),
+    exportCSVButton: document.getElementById("exportCSVButton"),
+    printButton: document.getElementById("printButton"),
+    clearSessionButton: document.getElementById("clearSessionButton"),
+    csvFileInput: document.getElementById("csvFileInput"),
+
+    totalStudents: document.getElementById("totalStudents"),
+    classAverage: document.getElementById("classAverage"),
+    highestGPA: document.getElementById("highestGPA"),
+    lowestGPA: document.getElementById("lowestGPA"),
+
+    summaryTotalStudents: document.getElementById("summaryTotalStudents"),
+    summaryClassAverage: document.getElementById("summaryClassAverage"),
+    summaryHighestGPA: document.getElementById("summaryHighestGPA"),
+    summaryLowestGPA: document.getElementById("summaryLowestGPA"),
+    summaryTopStudent: document.getElementById("summaryTopStudent"),
+
+    distributionAStar: document.getElementById("distributionAStar"),
+    distributionA: document.getElementById("distributionA"),
+    distributionB: document.getElementById("distributionB"),
+    distributionC: document.getElementById("distributionC"),
+    distributionD: document.getElementById("distributionD"),
+    distributionE: document.getElementById("distributionE"),
+    distributionU: document.getElementById("distributionU"),
+    distributionDash: document.getElementById("distributionDash"),
+
+    newSessionModal: document.getElementById("newSessionModal"),
+    newSessionName: document.getElementById("newSessionName"),
+	newSessionExamName: document.getElementById("newSessionExamName"),
+	createSessionButton: document.getElementById("createSessionButton"),
+
+    renameSessionModal: document.getElementById("renameSessionModal"),
+    renamedSessionName: document.getElementById("renamedSessionName"),
+    saveRenamedSessionButton: document.getElementById("saveRenamedSessionButton"),
+
+    schoolSettingsModal: document.getElementById("schoolSettingsModal"),
+    schoolNameInput: document.getElementById("schoolNameInput"),
+    reportTitleInput: document.getElementById("reportTitleInput"),
+    saveSchoolSettingsButton: document.getElementById("saveSchoolSettingsButton"),
+
+    deleteSessionModal: document.getElementById("deleteSessionModal"),
+    confirmDeleteSessionButton: document.getElementById("confirmDeleteSessionButton"),
+
+    clearSessionModal: document.getElementById("clearSessionModal"),
+    confirmClearSessionButton: document.getElementById("confirmClearSessionButton"),
+
+    notificationContainer: document.getElementById("notificationContainer")
+};
+
+/* ==================================================
+GENERAL UTILITIES
+================================================== */
+
+function generateId(prefix = "id") {
+    return (
+        prefix +
+        "_" +
+        Date.now().toString(36) +
+        "_" +
+        Math.random().toString(36).slice(2, 9)
+    );
+}
+
+function formatDateTime(dateValue = new Date()) {
+    const date = new Date(dateValue);
+
+    return date.toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function sanitizeText(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function normalizeGrade(value) {
+    const grade = String(value ?? "-")
+        .trim()
+        .toUpperCase();
+
+    if (grade === "A STAR" || grade === "ASTAR") {
+        return "A*";
+    }
+
+    if (Object.prototype.hasOwnProperty.call(GRADE_VALUES, grade)) {
+        return grade;
+    }
+
+    return "-";
+}
+
+function normalizeClassLevel(value) {
+    const level = String(value ?? "O3")
+        .trim()
+        .toUpperCase();
+
+    return [
+        "O1",
+        "O2",
+        "O3",
+        "AS",
+        "A2"
+    ].includes(level)
+        ? level
+        : "O3";
+}
+
+function roundGPA(value) {
+    return Number(Number(value).toFixed(2));
+}
+
+function getSubjectElement(subjectKey) {
+    return document.getElementById(subjectKey);
+}
+
+/* ==================================================
+LOCAL STORAGE MANAGER
+================================================== */
+
+function saveSessionsToStorage() {
+    localStorage.setItem(
+        STORAGE_KEYS.sessions,
+        JSON.stringify(appState.sessions)
+    );
+
+    localStorage.setItem(
+        STORAGE_KEYS.activeSessionId,
+        appState.activeSessionId || ""
+    );
+}
+
+function saveSettingsToStorage() {
+    localStorage.setItem(
+        STORAGE_KEYS.settings,
+        JSON.stringify(appState.settings)
+    );
+}
+
+function loadSettingsFromStorage() {
+    const storedSettings = localStorage.getItem(
+        STORAGE_KEYS.settings
+    );
+
+    if (!storedSettings) {
+        return;
+    }
+
+    try {
+        const parsedSettings = JSON.parse(storedSettings);
+
+        appState.settings = {
+            ...appState.settings,
+            ...parsedSettings
+        };
+    } catch (error) {
+        console.error("Unable to load settings:", error);
+    }
+}
+
+function loadSessionsFromStorage() {
+    const storedSessions = localStorage.getItem(
+        STORAGE_KEYS.sessions
+    );
+
+    const storedActiveSessionId = localStorage.getItem(
+        STORAGE_KEYS.activeSessionId
+    );
+
+    if (!storedSessions) {
+        return;
+    }
+
+    try {
+        const parsedSessions = JSON.parse(storedSessions);
+
+        if (Array.isArray(parsedSessions)) {
+            appState.sessions = parsedSessions.map(
+                normalizeStoredSession
+            );
+        }
+
+        if (
+            storedActiveSessionId &&
+            appState.sessions.some(
+                session => session.id === storedActiveSessionId
+            )
+        ) {
+            appState.activeSessionId = storedActiveSessionId;
+        }
+    } catch (error) {
+        console.error("Unable to load sessions:", error);
+    }
+}
+
+function normalizeStoredSession(session) {
+    return {
+        id: session.id || generateId("session"),
+
+        name: String(
+            session.name || "Untitled Session"
+        ),
+
+        examName: String(
+            session.examName || "Not Selected"
+        ),
+
+        createdAt:
+            session.createdAt ||
+            new Date().toISOString(),
+
+        students: Array.isArray(session.students)
+            ? session.students.map(normalizeStoredStudent)
+            : []
+    };
+}
+
+function normalizeStoredStudent(student) {
+    const normalizedGrades = {};
+
+    SUBJECTS.forEach(subject => {
+        normalizedGrades[subject.key] = normalizeGrade(
+            student.grades?.[subject.key]
+        );
+    });
+
+    const normalizedClass = normalizeClassLevel(
+        student.classLevel || student.class
+    );
+
+    return {
+        id: student.id || generateId("student"),
+        name: String(student.name || "Unnamed Student"),
+        classLevel: normalizedClass,
+        grades: applyClassRulesToGrades(
+            normalizedClass,
+            normalizedGrades
+        ),
+        gpa: calculateGPA(
+            applyClassRulesToGrades(
+                normalizedClass,
+                normalizedGrades
+            )
+        ),
+        createdAt:
+            student.createdAt ||
+            new Date().toISOString(),
+        updatedAt:
+            student.updatedAt ||
+            student.createdAt ||
+            new Date().toISOString()
+    };
+}
+
+/* ==================================================
+DEFAULT DATA
+================================================== */
+
+function createDefaultSession() {
+    return {
+        id: generateId("session"),
+        name: "CAIE 2026 O3",
+        examName: "1st Bi-Monthly",
+        createdAt: new Date().toISOString(),
+        students: []
+    };
+}
+
+function ensureAtLeastOneSession() {
+    if (appState.sessions.length === 0) {
+        const defaultSession = createDefaultSession();
+
+        appState.sessions.push(defaultSession);
+        appState.activeSessionId = defaultSession.id;
+
+        saveSessionsToStorage();
+        return;
+    }
+
+    const activeExists = appState.sessions.some(
+        session => session.id === appState.activeSessionId
+    );
+
+    if (!activeExists) {
+        appState.activeSessionId =
+            appState.sessions[0].id;
+    }
+}
+
+/* ==================================================
+SESSION HELPERS
+================================================== */
+
+function getActiveSession() {
+    return (
+        appState.sessions.find(
+            session => session.id === appState.activeSessionId
+        ) || null
+    );
+}
+
+function getSessionById(sessionId) {
+    return (
+        appState.sessions.find(
+            session => session.id === sessionId
+        ) || null
+    );
+}
+
+function setActiveSession(sessionId) {
+    const session = getSessionById(sessionId);
+
+    if (!session) {
+        return;
+    }
+
+    appState.activeSessionId = sessionId;
+    appState.editingStudentId = null;
+    appState.searchTerm = "";
+
+    elements.studentSearch.value = "";
+
+    resetStudentForm();
+    saveSessionsToStorage();
+    renderApplication();
+}
+
+/* ==================================================
+GRADE DROPDOWN SETUP
+================================================== */
+
+function populateGradeDropdowns() {
+    SUBJECTS.forEach(subject => {
+        const select = getSubjectElement(subject.key);
+
+        if (!select) {
+            return;
+        }
+
+        select.innerHTML = "";
+
+        GRADE_OPTIONS.forEach(grade => {
+            const option = document.createElement("option");
+
+            option.value = grade;
+            option.textContent = grade;
+
+            select.appendChild(option);
+        });
+
+        select.value = "-";
+    });
+}
+
+/* ==================================================
+CLASS AND SUBJECT RULES
+================================================== */
+
+function applyClassRulesToGrades(classLevel, grades) {
+    const result = {};
+
+    SUBJECTS.forEach(subject => {
+        result[subject.key] = normalizeGrade(
+            grades?.[subject.key]
+        );
+    });
+
+    return result;
+}
+
+function updateSubjectAvailability() {
+    SUBJECTS.forEach(subject => {
+        const select = getSubjectElement(subject.key);
+
+        if (!select) {
+            return;
+        }
+
+        select.disabled = false;
+    });
+}
+
+/* ==================================================
+GPA ENGINE
+================================================== */
+
+function calculateGPA(grades) {
+    let total = 0;
+    let subjectCount = 0;
+
+    SUBJECTS.forEach(subject => {
+        const grade = normalizeGrade(
+            grades?.[subject.key]
+        );
+
+        const gpaValue = GRADE_VALUES[grade];
+
+        if (gpaValue !== null) {
+            total += gpaValue;
+            subjectCount++;
+        }
+    });
+
+    if (subjectCount === 0) {
+        return null;
+    }
+
+    return roundGPA(total / subjectCount);
+}
+
+function formatGPA(gpa) {
+    return gpa === null || Number.isNaN(Number(gpa))
+        ? "-"
+        : Number(gpa).toFixed(2);
+}
+
+/* ==================================================
+STUDENT FORM DATA
+================================================== */
+
+function getStudentFormGrades() {
+    const grades = {};
+
+    SUBJECTS.forEach(subject => {
+        const select = getSubjectElement(subject.key);
+
+        grades[subject.key] = normalizeGrade(
+            select?.value
+        );
+    });
+
+    return applyClassRulesToGrades(
+        normalizeClassLevel(elements.classLevel.value),
+        grades
+    );
+}
+
+function getStudentFormData() {
+    const classLevel = normalizeClassLevel(
+        elements.classLevel.value
+    );
+
+    const grades = getStudentFormGrades();
+
+    return {
+        name: elements.studentName.value.trim(),
+        classLevel,
+        grades,
+        gpa: calculateGPA(grades)
+    };
+}
+
+function validateStudentForm(studentData) {
+    if (!studentData.name) {
+        showNotification(
+            "Please enter the student's name.",
+            "warning"
+        );
+
+        elements.studentName.focus();
+        return false;
+    }
+
+    if (studentData.gpa === null) {
+        showNotification(
+            "Please select at least one valid grade.",
+            "warning"
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
+/* ==================================================
+FORM RESET AND EDIT MODE
+================================================== */
+
+function resetStudentForm() {
+    appState.editingStudentId = null;
+
+    elements.studentForm.reset();
+    elements.classLevel.value = "O3";
+    elements.studentName.value = "";
+
+    SUBJECTS.forEach(subject => {
+        const select = getSubjectElement(subject.key);
+
+        if (select) {
+            select.value = "-";
+        }
+    });
+
+    updateSubjectAvailability();
+
+    elements.studentFormTitle.textContent =
+        "Add Student";
+
+    elements.saveStudentButton.innerHTML = `
+        <i class="fa-solid fa-plus"></i>
+        Add Student
+    `;
+}
+
+function loadStudentIntoForm(studentId) {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const student = activeSession.students.find(
+        item => item.id === studentId
+    );
+
+    if (!student) {
+        return;
+    }
+
+    appState.editingStudentId = student.id;
+
+    elements.studentName.value = student.name;
+    elements.classLevel.value = student.classLevel;
+
+    updateSubjectAvailability();
+
+    SUBJECTS.forEach(subject => {
+        const select = getSubjectElement(subject.key);
+
+        if (select) {
+            select.value =
+                student.grades[subject.key] || "-";
+        }
+    });
+
+    elements.studentFormTitle.textContent =
+        "Edit Student";
+
+    elements.saveStudentButton.innerHTML = `
+        <i class="fa-solid fa-floppy-disk"></i>
+        Update Student
+    `;
+
+    elements.studentName.focus();
+
+    window.scrollTo({
+        top:
+            document.querySelector(".form-panel")
+                .offsetTop - 100,
+        behavior: "smooth"
+    });
+}
+
+/* ==================================================
+NOTIFICATIONS
+================================================== */
+
+function showNotification(
+    message,
+    type = "success",
+    duration = 3000
+) {
+    const notification = document.createElement("div");
+
+    notification.className =
+        `notification ${type}`;
+
+    let iconClass = "fa-circle-check";
+
+    if (type === "danger") {
+        iconClass = "fa-circle-xmark";
+    }
+
+    if (type === "warning") {
+        iconClass = "fa-triangle-exclamation";
+    }
+
+    notification.innerHTML = `
+        <i class="fa-solid ${iconClass}"></i>
+        <div>${sanitizeText(message)}</div>
+    `;
+
+    elements.notificationContainer.appendChild(
+        notification
+    );
+
+    window.setTimeout(() => {
+        notification.remove();
+    }, duration);
+}
+
+/* ==================================================
+MODAL HELPERS
+================================================== */
+
+function openModal(modalElement) {
+    if (!modalElement) {
+        return;
+    }
+
+    modalElement.classList.add("show");
+
+    const firstInput =
+        modalElement.querySelector("input");
+
+    if (firstInput) {
+        window.setTimeout(() => {
+            firstInput.focus();
+            firstInput.select();
+        }, 50);
+    }
+}
+
+function closeModal(modalElement) {
+    if (!modalElement) {
+        return;
+    }
+
+    modalElement.classList.remove("show");
+}
+
+function closeAllModals() {
+    document
+        .querySelectorAll(".modal-overlay.show")
+        .forEach(modal => {
+            modal.classList.remove("show");
+        });
+}
+
+/* ==================================================
+SETTINGS UI
+================================================== */
+
+function applySchoolSettings() {
+    elements.sidebarSchoolName.textContent =
+        appState.settings.schoolName;
+
+    elements.mainSchoolName.textContent =
+        appState.settings.reportTitle;
+
+    document.title =
+        appState.settings.reportTitle;
+}
+
+/* ==================================================
+THEME
+================================================== */
+
+function applySavedTheme() {
+    const savedTheme = localStorage.getItem(
+        STORAGE_KEYS.theme
+    );
+
+    const isDark = savedTheme === "dark";
+
+    document.body.classList.toggle(
+        "dark-mode",
+        isDark
+    );
+
+    updateThemeButtonIcon();
+}
+
+function toggleTheme() {
+    const isDark =
+        document.body.classList.toggle(
+            "dark-mode"
+        );
+
+    localStorage.setItem(
+        STORAGE_KEYS.theme,
+        isDark ? "dark" : "light"
+    );
+
+    updateThemeButtonIcon();
+}
+
+function updateThemeButtonIcon() {
+    const isDark =
+        document.body.classList.contains(
+            "dark-mode"
+        );
+
+    elements.darkModeButton.innerHTML = isDark
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+
+    elements.darkModeButton.title = isDark
+        ? "Switch to Light Mode"
+        : "Switch to Dark Mode";
+}
+
+/* ==================================================
+INITIALIZATION
+================================================== */
+
+function initializeApplication() {
+    populateGradeDropdowns();
+
+    loadSettingsFromStorage();
+    loadSessionsFromStorage();
+
+    ensureAtLeastOneSession();
+
+    applySchoolSettings();
+    applySavedTheme();
+
+    elements.classLevel.value = "O3";
+    updateSubjectAvailability();
+
+    renderApplication();
+}
+
+/* ==================================================
+APPLICATION RENDER ENTRY POINT
+================================================== */
+
+function renderApplication() {
+    renderSessionList();
+    renderCurrentSessionInformation();
+    renderStudentTable();
+    renderStatistics();
+}
+/* ==================================================
+PART 3
+SESSIONS, STUDENTS, RANKING, TABLE, AND STATISTICS
+================================================== */
+
+/* ==================================================
+SESSION RENDERING
+================================================== */
+
+function renderSessionList() {
+    elements.sessionList.innerHTML = "";
+
+    appState.sessions.forEach(session => {
+        const item = document.createElement("li");
+
+        item.className = "session-item";
+
+        if (session.id === appState.activeSessionId) {
+            item.classList.add("active");
+        }
+
+        item.dataset.sessionId = session.id;
+
+        item.innerHTML = `
+            <span class="session-item-title">
+                ${sanitizeText(session.name)}
+            </span>
+
+            <span class="session-item-meta">
+				${sanitizeText(
+					session.examName || "Not Selected"
+				)}
+				·
+				${session.students.length} student${
+					session.students.length === 1 ? "" : "s"
+				}
+			</span>
+        `;
+
+        item.addEventListener("click", () => {
+            setActiveSession(session.id);
+
+            if (window.innerWidth <= 900) {
+                elements.sidebar.classList.remove("open");
+            }
+        });
+
+        elements.sessionList.appendChild(item);
+    });
+}
+
+function renderCurrentSessionInformation() {
+    const activeSession = getActiveSession();
+
+    const sessionName = activeSession
+        ? activeSession.name
+        : "No Session";
+
+    const examName = activeSession
+        ? activeSession.examName || "Not Selected"
+        : "Not Selected";
+
+    if (elements.currentSessionName) {
+        elements.currentSessionName.textContent =
+            sessionName;
+    }
+
+    if (elements.currentExamName) {
+        elements.currentExamName.textContent =
+            examName;
+    }
+
+    if (elements.summarySessionName) {
+        elements.summarySessionName.textContent =
+            sessionName;
+    }
+
+    if (elements.summaryExamName) {
+        elements.summaryExamName.textContent =
+            examName;
+    }
+}
+
+/* ==================================================
+CREATE SESSION
+================================================== */
+
+function createSession() {
+    const name =
+        elements.newSessionName.value.trim();
+
+    const examName =
+        elements.newSessionExamName.value;
+
+    if (!name) {
+        showNotification(
+            "Please enter a session name.",
+            "warning"
+        );
+
+        elements.newSessionName.focus();
+        return;
+    }
+	 if (!examName) {
+        showNotification(
+            "Please select an examination.",
+            "warning"
+        );
+
+        elements.newSessionExamName.focus();
+        return;
+    }
+
+    const duplicateExists =
+		appState.sessions.some(
+			session =>
+				session.name.toLowerCase() ===
+					name.toLowerCase() &&
+				session.examName.toLowerCase() ===
+					examName.toLowerCase()
+		);
+
+    if (duplicateExists) {
+        showNotification(
+            "A session with this name already exists.",
+            "warning"
+        );
+
+        return;
+    }
+
+    const session = {
+    id: generateId("session"),
+    name,
+    examName,
+    createdAt: new Date().toISOString(),
+    students: []
+	};
+
+    appState.sessions.push(session);
+    appState.activeSessionId = session.id;
+    appState.editingStudentId = null;
+    appState.searchTerm = "";
+
+    elements.studentSearch.value = "";
+    elements.newSessionName.value = "";
+	elements.newSessionExamName.value = "";
+
+    saveSessionsToStorage();
+    closeModal(elements.newSessionModal);
+    resetStudentForm();
+    renderApplication();
+
+    showNotification(
+        "New session created successfully."
+    );
+}
+
+/* ==================================================
+RENAME SESSION
+================================================== */
+
+function openRenameSessionModal() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    elements.renamedSessionName.value =
+        activeSession.name;
+
+    openModal(elements.renameSessionModal);
+}
+
+function renameCurrentSession() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const newName =
+        elements.renamedSessionName.value.trim();
+
+    if (!newName) {
+        showNotification(
+            "Please enter a valid session name.",
+            "warning"
+        );
+
+        return;
+    }
+
+    const duplicateExists =
+        appState.sessions.some(
+            session =>
+                session.id !== activeSession.id &&
+                session.name.toLowerCase() ===
+                    newName.toLowerCase()
+        );
+
+    if (duplicateExists) {
+        showNotification(
+            "Another session already uses this name.",
+            "warning"
+        );
+
+        return;
+    }
+
+    activeSession.name = newName;
+
+    saveSessionsToStorage();
+    closeModal(elements.renameSessionModal);
+    renderApplication();
+
+    showNotification(
+        "Session renamed successfully."
+    );
+}
+
+/* ==================================================
+DELETE SESSION
+================================================== */
+
+function openDeleteSessionModal() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    openModal(elements.deleteSessionModal);
+}
+
+function deleteCurrentSession() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const activeIndex =
+        appState.sessions.findIndex(
+            session => session.id === activeSession.id
+        );
+
+    appState.sessions = appState.sessions.filter(
+        session => session.id !== activeSession.id
+    );
+
+    if (appState.sessions.length === 0) {
+        const replacementSession =
+            createDefaultSession();
+
+        appState.sessions.push(replacementSession);
+        appState.activeSessionId =
+            replacementSession.id;
+    } else {
+        const nextIndex = Math.min(
+            activeIndex,
+            appState.sessions.length - 1
+        );
+
+        appState.activeSessionId =
+            appState.sessions[nextIndex].id;
+    }
+
+    appState.editingStudentId = null;
+    appState.searchTerm = "";
+
+    elements.studentSearch.value = "";
+
+    saveSessionsToStorage();
+    closeModal(elements.deleteSessionModal);
+    resetStudentForm();
+    renderApplication();
+
+    showNotification(
+        "Session deleted successfully.",
+        "danger"
+    );
+}
+
+/* ==================================================
+STUDENT DUPLICATE CHECK
+================================================== */
+
+function studentNameExists(
+    name,
+    ignoredStudentId = null
+) {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return false;
+    }
+
+    const normalizedName =
+        name.trim().toLowerCase();
+
+    return activeSession.students.some(
+        student =>
+            student.id !== ignoredStudentId &&
+            student.name.trim().toLowerCase() ===
+                normalizedName
+    );
+}
+
+/* ==================================================
+ADD OR UPDATE STUDENT
+================================================== */
+
+function saveStudent(event) {
+    event.preventDefault();
+
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        showNotification(
+            "No active session is available.",
+            "danger"
+        );
+
+        return;
+    }
+
+    const studentData = getStudentFormData();
+
+    if (!validateStudentForm(studentData)) {
+        return;
+    }
+
+    if (
+        studentNameExists(
+            studentData.name,
+            appState.editingStudentId
+        )
+    ) {
+        showNotification(
+            "A student with this name already exists in the current session.",
+            "warning"
+        );
+
+        return;
+    }
+
+    if (appState.editingStudentId) {
+        const studentIndex =
+            activeSession.students.findIndex(
+                student =>
+                    student.id ===
+                    appState.editingStudentId
+            );
+
+        if (studentIndex === -1) {
+            showNotification(
+                "The student record could not be found.",
+                "danger"
+            );
+
+            resetStudentForm();
+            return;
+        }
+
+        const existingStudent =
+            activeSession.students[studentIndex];
+
+        activeSession.students[studentIndex] = {
+            ...existingStudent,
+            ...studentData,
+            updatedAt: new Date().toISOString()
+        };
+
+        showNotification(
+            "Student record updated successfully."
+        );
+    } else {
+        const newStudent = {
+            id: generateId("student"),
+            ...studentData,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        activeSession.students.push(newStudent);
+
+        showNotification(
+            "Student added successfully."
+        );
+    }
+
+    saveSessionsToStorage();
+    resetStudentForm();
+    renderApplication();
+}
+
+/* ==================================================
+DELETE STUDENT
+================================================== */
+
+function deleteStudent(studentId) {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const student = activeSession.students.find(
+        item => item.id === studentId
+    );
+
+    if (!student) {
+        return;
+    }
+
+    const confirmed = window.confirm(
+        `Delete ${student.name}'s record?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    activeSession.students =
+        activeSession.students.filter(
+            item => item.id !== studentId
+        );
+
+    if (
+        appState.editingStudentId === studentId
+    ) {
+        resetStudentForm();
+    }
+
+    saveSessionsToStorage();
+    renderApplication();
+
+    showNotification(
+        "Student record deleted.",
+        "danger"
+    );
+}
+
+/* ==================================================
+CLEAR CURRENT SESSION
+================================================== */
+
+function openClearSessionModal() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    if (activeSession.students.length === 0) {
+        showNotification(
+            "The current session is already empty.",
+            "warning"
+        );
+
+        return;
+    }
+
+    openModal(elements.clearSessionModal);
+}
+
+function clearCurrentSession() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    activeSession.students = [];
+
+    appState.editingStudentId = null;
+    appState.searchTerm = "";
+
+    elements.studentSearch.value = "";
+
+    saveSessionsToStorage();
+    closeModal(elements.clearSessionModal);
+    resetStudentForm();
+    renderApplication();
+
+    showNotification(
+        "All student records were cleared.",
+        "danger"
+    );
+}
+
+/* ==================================================
+RANKING ENGINE
+================================================== */
+
+function getRankedStudents(students) {
+    const sortedStudents = [...students].sort(
+        (studentA, studentB) => {
+            const gpaA =
+                studentA.gpa === null
+                    ? -1
+                    : Number(studentA.gpa);
+
+            const gpaB =
+                studentB.gpa === null
+                    ? -1
+                    : Number(studentB.gpa);
+
+            if (gpaB !== gpaA) {
+                return gpaB - gpaA;
+            }
+
+            return studentA.name.localeCompare(
+                studentB.name,
+                "en",
+                {
+                    sensitivity: "base"
+                }
+            );
+        }
+    );
+
+    let previousGPA = null;
+    let previousRank = 0;
+
+    return sortedStudents.map(
+        (student, index) => {
+            const currentGPA =
+                student.gpa === null
+                    ? null
+                    : Number(student.gpa);
+
+            let rank;
+
+            if (
+                index === 0 ||
+                currentGPA !== previousGPA
+            ) {
+                rank = index + 1;
+            } else {
+                rank = previousRank;
+            }
+
+            previousGPA = currentGPA;
+            previousRank = rank;
+
+            return {
+                ...student,
+                rank
+            };
+        }
+    );
+}
+
+/* ==================================================
+FILTERED STUDENTS
+================================================== */
+
+function getVisibleStudents() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return [];
+    }
+
+    const rankedStudents = getRankedStudents(
+        activeSession.students
+    );
+
+    const searchTerm =
+        appState.searchTerm.trim().toLowerCase();
+
+    if (!searchTerm) {
+        return rankedStudents;
+    }
+
+    return rankedStudents.filter(student => {
+        const searchableText = [
+            student.name,
+            student.classLevel,
+            formatGPA(student.gpa),
+            ...SUBJECTS.map(
+                subject =>
+                    student.grades[subject.key]
+            )
+        ]
+            .join(" ")
+            .toLowerCase();
+
+        return searchableText.includes(searchTerm);
+    });
+}
+
+/* ==================================================
+GPA BADGE CLASS
+================================================== */
+
+function getGPAStyle(gpa) {
+    if (gpa === null) {
+        return "background:#6c757d;";
+    }
+
+    if (gpa >= 4.5) {
+        return "background:#169873;";
+    }
+
+    if (gpa >= 4) {
+        return "background:#1976b8;";
+    }
+
+    if (gpa >= 3) {
+        return "background:#f0a202;";
+    }
+
+    return "background:#dc3545;";
+}
+
+/* ==================================================
+TABLE RENDERING
+================================================== */
+
+function renderStudentTable() {
+    const visibleStudents =
+        getVisibleStudents();
+
+    if (visibleStudents.length === 0) {
+        const message = appState.searchTerm
+            ? "No student records match your search."
+            : "No student records are available in this session.";
+
+        elements.studentTableBody.innerHTML = `
+            <tr>
+                <td
+                    colspan="15"
+                    class="empty-table-message">
+                    ${sanitizeText(message)}
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    elements.studentTableBody.innerHTML =
+        visibleStudents
+            .map((student, index) => {
+                const gradeCells = SUBJECTS.map(
+                    subject => `
+                        <td class="grade-cell">
+                            ${sanitizeText(
+                                student.grades[
+                                    subject.key
+                                ] || "-"
+                            )}
+                        </td>
+                    `
+                ).join("");
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+
+                        <td class="name-cell">
+                            ${sanitizeText(student.name)}
+                        </td>
+
+                        <td>
+                            ${sanitizeText(
+                                student.classLevel
+                            )}
+                        </td>
+
+                        ${gradeCells}
+
+                        <td>
+                            <span
+                                class="gpa-badge"
+                                style="${getGPAStyle(
+                                    student.gpa
+                                )}">
+                                ${formatGPA(student.gpa)}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="rank-badge">
+                                ${student.rank}
+                            </span>
+                        </td>
+
+                        <td class="action-column">
+                            <div class="action-buttons">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    data-action="edit-student"
+                                    data-student-id="${student.id}"
+                                    title="Edit Student">
+
+                                    <i class="fa-solid fa-pen"></i>
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm"
+                                    data-action="delete-student"
+                                    data-student-id="${student.id}"
+                                    title="Delete Student">
+
+                                    <i class="fa-solid fa-trash"></i>
+
+                                </button>
+
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            })
+            .join("");
+}
+
+/* ==================================================
+STATISTICS CALCULATION
+================================================== */
+
+function calculateSessionStatistics() {
+    const activeSession = getActiveSession();
+
+    const emptyStatistics = {
+        totalStudents: 0,
+        classAverage: null,
+        highestGPA: null,
+        lowestGPA: null,
+        topStudent: "-",
+        distribution: {
+            "A*": 0,
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0,
+            "E": 0,
+            "U": 0,
+            "-": 0
+        }
+    };
+
+    if (
+        !activeSession ||
+        activeSession.students.length === 0
+    ) {
+        return emptyStatistics;
+    }
+
+    const validGPAs =
+        activeSession.students
+            .map(student => student.gpa)
+            .filter(
+                gpa =>
+                    gpa !== null &&
+                    !Number.isNaN(Number(gpa))
+            )
+            .map(Number);
+
+    const rankedStudents = getRankedStudents(
+        activeSession.students
+    );
+
+    const distribution = {
+        "A*": 0,
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "U": 0,
+        "-": 0
+    };
+
+    activeSession.students.forEach(student => {
+        SUBJECTS.forEach(subject => {
+            const grade =
+                student.grades[subject.key] || "-";
+
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    distribution,
+                    grade
+                )
+            ) {
+                distribution[grade]++;
+            }
+        });
+    });
+
+    const totalGPA = validGPAs.reduce(
+        (sum, gpa) => sum + gpa,
+        0
+    );
+
+    return {
+        totalStudents:
+            activeSession.students.length,
+
+        classAverage:
+            validGPAs.length > 0
+                ? roundGPA(
+                      totalGPA /
+                          validGPAs.length
+                  )
+                : null,
+
+        highestGPA:
+            validGPAs.length > 0
+                ? Math.max(...validGPAs)
+                : null,
+
+        lowestGPA:
+            validGPAs.length > 0
+                ? Math.min(...validGPAs)
+                : null,
+
+        topStudent:
+            rankedStudents.length > 0
+                ? rankedStudents[0].name
+                : "-",
+
+        distribution
+    };
+}
+
+/* ==================================================
+STATISTICS RENDERING
+================================================== */
+
+function renderStatistics() {
+    const stats = calculateSessionStatistics();
+
+    function updateText(element, value) {
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    updateText(
+        elements.totalStudents,
+        stats.totalStudents
+    );
+
+    updateText(
+        elements.classAverage,
+        formatGPA(stats.classAverage)
+    );
+
+    updateText(
+        elements.highestGPA,
+        formatGPA(stats.highestGPA)
+    );
+
+    updateText(
+        elements.lowestGPA,
+        formatGPA(stats.lowestGPA)
+    );
+
+    updateText(
+        elements.summaryTotalStudents,
+        stats.totalStudents
+    );
+
+    updateText(
+        elements.summaryClassAverage,
+        formatGPA(stats.classAverage)
+    );
+
+    updateText(
+        elements.summaryHighestGPA,
+        formatGPA(stats.highestGPA)
+    );
+
+    updateText(
+        elements.summaryLowestGPA,
+        formatGPA(stats.lowestGPA)
+    );
+
+    updateText(
+        elements.summaryTopStudent,
+        stats.topStudent
+    );
+
+    updateText(
+        elements.distributionAStar,
+        stats.distribution["A*"]
+    );
+
+    updateText(
+        elements.distributionA,
+        stats.distribution["A"]
+    );
+
+    updateText(
+        elements.distributionB,
+        stats.distribution["B"]
+    );
+
+    updateText(
+        elements.distributionC,
+        stats.distribution["C"]
+    );
+
+    updateText(
+        elements.distributionD,
+        stats.distribution["D"]
+    );
+
+    updateText(
+        elements.distributionE,
+        stats.distribution["E"]
+    );
+
+    updateText(
+        elements.distributionU,
+        stats.distribution["U"]
+    );
+
+    updateText(
+        elements.distributionDash,
+        stats.distribution["-"]
+    );
+}
+/* ==================================================
+PART 4
+EVENT LISTENERS, CSV, SETTINGS, PRINT, AND FINAL SETUP
+================================================== */
+
+/* ==================================================
+SESSION EVENTS
+================================================== */
+
+elements.newSessionButton.addEventListener(
+    "click",
+    () => {
+        elements.newSessionName.value = "";
+        elements.newSessionExamName.value = "";
+
+        openModal(elements.newSessionModal);
+    }
+);
+
+elements.createSessionButton.addEventListener(
+    "click",
+    createSession
+);
+
+elements.renameSessionButton.addEventListener(
+    "click",
+    openRenameSessionModal
+);
+
+elements.saveRenamedSessionButton.addEventListener(
+    "click",
+    renameCurrentSession
+);
+
+/* ==================================================
+ADD DELETE SESSION BUTTON
+================================================== */
+
+const deleteSessionButton =
+    document.createElement("button");
+
+deleteSessionButton.type = "button";
+deleteSessionButton.className =
+    "sidebar-footer-button";
+
+deleteSessionButton.style.marginTop = "9px";
+
+deleteSessionButton.innerHTML = `
+    <i class="fa-solid fa-trash"></i>
+    Delete Current Session
+`;
+
+deleteSessionButton.addEventListener(
+    "click",
+    openDeleteSessionModal
+);
+
+document
+    .querySelector(".sidebar-footer")
+    .appendChild(deleteSessionButton);
+
+elements.confirmDeleteSessionButton.addEventListener(
+    "click",
+    deleteCurrentSession
+);
+
+/* ==================================================
+STUDENT FORM EVENTS
+================================================== */
+
+elements.studentForm.addEventListener(
+    "submit",
+    saveStudent
+);
+
+elements.resetStudentFormButton.addEventListener(
+    "click",
+    resetStudentForm
+);
+
+elements.classLevel.addEventListener(
+    "change",
+    updateSubjectAvailability
+);
+
+/* ==================================================
+STUDENT TABLE EVENTS
+================================================== */
+
+elements.studentTableBody.addEventListener(
+    "click",
+    event => {
+        const actionButton =
+            event.target.closest(
+                "[data-action]"
+            );
+
+        if (!actionButton) {
+            return;
+        }
+
+        const action =
+            actionButton.dataset.action;
+
+        const studentId =
+            actionButton.dataset.studentId;
+
+        if (action === "edit-student") {
+            loadStudentIntoForm(studentId);
+        }
+
+        if (action === "delete-student") {
+            deleteStudent(studentId);
+        }
+    }
+);
+
+/* ==================================================
+SEARCH
+================================================== */
+
+elements.studentSearch.addEventListener(
+    "input",
+    event => {
+        appState.searchTerm =
+            event.target.value;
+
+        renderStudentTable();
+    }
+);
+
+/* ==================================================
+CLEAR SESSION
+================================================== */
+
+elements.clearSessionButton.addEventListener(
+    "click",
+    openClearSessionModal
+);
+
+elements.confirmClearSessionButton.addEventListener(
+    "click",
+    clearCurrentSession
+);
+
+/* ==================================================
+SCHOOL SETTINGS
+================================================== */
+
+elements.schoolSettingsButton.addEventListener(
+    "click",
+    () => {
+        elements.schoolNameInput.value =
+            appState.settings.schoolName;
+
+        elements.reportTitleInput.value =
+            appState.settings.reportTitle;
+
+        openModal(
+            elements.schoolSettingsModal
+        );
+    }
+);
+
+elements.saveSchoolSettingsButton.addEventListener(
+    "click",
+    () => {
+        const schoolName =
+            elements.schoolNameInput
+                .value
+                .trim();
+
+        const reportTitle =
+            elements.reportTitleInput
+                .value
+                .trim();
+
+        if (!schoolName) {
+            showNotification(
+                "Please enter the school name.",
+                "warning"
+            );
+
+            return;
+        }
+
+        if (!reportTitle) {
+            showNotification(
+                "Please enter the report title.",
+                "warning"
+            );
+
+            return;
+        }
+
+        appState.settings.schoolName =
+            schoolName;
+
+        appState.settings.reportTitle =
+            reportTitle;
+
+        saveSettingsToStorage();
+        applySchoolSettings();
+
+        closeModal(
+            elements.schoolSettingsModal
+        );
+
+        showNotification(
+            "School settings saved successfully."
+        );
+    }
+);
+
+/* ==================================================
+DARK MODE
+================================================== */
+
+elements.darkModeButton.addEventListener(
+    "click",
+    toggleTheme
+);
+
+/* ==================================================
+MOBILE SIDEBAR
+================================================== */
+
+elements.mobileMenuButton.addEventListener(
+    "click",
+    () => {
+        elements.sidebar.classList.toggle(
+            "open"
+        );
+    }
+);
+
+document.addEventListener(
+    "click",
+    event => {
+        if (window.innerWidth > 900) {
+            return;
+        }
+
+        const clickedInsideSidebar =
+            elements.sidebar.contains(
+                event.target
+            );
+
+        const clickedMenuButton =
+            elements.mobileMenuButton.contains(
+                event.target
+            );
+
+        if (
+            !clickedInsideSidebar &&
+            !clickedMenuButton
+        ) {
+            elements.sidebar.classList.remove(
+                "open"
+            );
+        }
+    }
+);
+
+/* ==================================================
+MODAL CLOSE BUTTONS
+================================================== */
+
+document
+    .querySelectorAll(
+        "[data-close-modal]"
+    )
+    .forEach(button => {
+        button.addEventListener(
+            "click",
+            () => {
+                const modalId =
+                    button.dataset.closeModal;
+
+                closeModal(
+                    document.getElementById(
+                        modalId
+                    )
+                );
+            }
+        );
+    });
+
+document
+    .querySelectorAll(".modal-overlay")
+    .forEach(modal => {
+        modal.addEventListener(
+            "click",
+            event => {
+                if (event.target === modal) {
+                    closeModal(modal);
+                }
+            }
+        );
+    });
+
+document.addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Escape") {
+            closeAllModals();
+        }
+    }
+);
+
+function hideLoadingOverlay() {
+    const overlay = document.getElementById(
+        "pageLoadingOverlay"
+    );
+
+    if (!overlay) {
+        return;
+    }
+
+    overlay.classList.add("hidden");
+
+    window.setTimeout(() => {
+        overlay.remove();
+    }, 400);
+}
+
+function showLoadingOverlay() {
+    const minDelay = 2000;
+    const maxDelay = 5000;
+    const delay = Math.floor(
+        Math.random() * (maxDelay - minDelay + 1)
+    ) + minDelay;
+
+    window.setTimeout(hideLoadingOverlay, delay);
+}
+
+window.addEventListener("load", showLoadingOverlay);
+
+/* ==================================================
+ENTER KEY IN MODALS
+================================================== */
+
+elements.newSessionName.addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            createSession();
+        }
+    }
+);
+
+elements.renamedSessionName.addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            renameCurrentSession();
+        }
+    }
+);
+
+/* ==================================================
+CSV UTILITIES
+================================================== */
+
+function escapeCSVValue(value) {
+    const text = String(value ?? "");
+
+    if (
+        text.includes(",") ||
+        text.includes('"') ||
+        text.includes("\n")
+    ) {
+        return (
+            '"' +
+            text.replace(/"/g, '""') +
+            '"'
+        );
+    }
+
+    return text;
+}
+
+function parseCSVLine(line) {
+    const values = [];
+
+    let currentValue = "";
+    let insideQuotes = false;
+
+    for (
+        let index = 0;
+        index < line.length;
+        index++
+    ) {
+        const character = line[index];
+
+        if (character === '"') {
+            if (
+                insideQuotes &&
+                line[index + 1] === '"'
+            ) {
+                currentValue += '"';
+                index++;
+            } else {
+                insideQuotes = !insideQuotes;
+            }
+        } else if (
+            character === "," &&
+            !insideQuotes
+        ) {
+            values.push(currentValue);
+            currentValue = "";
+        } else {
+            currentValue += character;
+        }
+    }
+
+    values.push(currentValue);
+
+    return values.map(value =>
+        value.trim()
+    );
+}
+
+function downloadTextFile(
+    content,
+    filename,
+    mimeType
+) {
+    const blob = new Blob(
+        [content],
+        {
+            type: mimeType
+        }
+    );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function createSafeFileName(value) {
+    return String(value)
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .replace(/\s+/g, "_");
+}
+
+/* ==================================================
+CSV EXPORT
+================================================== */
+
+function exportCurrentSessionCSV() {
+    const activeSession =
+        getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    if (
+        activeSession.students.length === 0
+    ) {
+        showNotification(
+            "There are no student records to export.",
+            "warning"
+        );
+
+        return;
+    }
+
+    const headers = [
+        "Session",
+		"Exam Name",
+		"Rank",
+		"Student Name",
+		"Class",
+        ...SUBJECTS.map(
+            subject => subject.label
+        ),
+        "Average GPA",
+        "Created At",
+        "Updated At"
+    ];
+
+    const rankedStudents =
+        getRankedStudents(
+            activeSession.students
+        );
+
+    const rows = [
+        headers.map(
+            escapeCSVValue
+        ).join(",")
+    ];
+
+    rankedStudents.forEach(student => {
+        const row = [
+            activeSession.name,
+			activeSession.examName || "Not Selected",
+			student.rank,
+			student.name,
+			student.classLevel,
+            ...SUBJECTS.map(
+                subject =>
+                    student.grades[
+                        subject.key
+                    ] || "-"
+            ),
+            formatGPA(student.gpa),
+            formatDateTime(
+                student.createdAt
+            ),
+            formatDateTime(
+                student.updatedAt
+            )
+        ];
+
+        rows.push(
+            row
+                .map(escapeCSVValue)
+                .join(",")
+        );
+    });
+
+    const csvContent =
+        "\uFEFF" + rows.join("\n");
+
+    const filename =
+		createSafeFileName(
+			`${activeSession.name}_${activeSession.examName || "Exam"}`
+		) +
+		"_GPA_Report.csv";
+
+    downloadTextFile(
+        csvContent,
+        filename,
+        "text/csv;charset=utf-8;"
+    );
+
+    showNotification(
+        "CSV file exported successfully."
+    );
+}
+
+elements.exportCSVButton.addEventListener(
+    "click",
+    exportCurrentSessionCSV
+);
+
+/* ==================================================
+CSV IMPORT
+Expected columns:
+
+Student Name, Class, English, Islamiyat, Urdu,
+Pakistan Studies, Chemistry, Physics, Maths,
+Computer, Biology
+
+Rank, GPA, and date columns are optional.
+================================================== */
+
+elements.importCSVButton.addEventListener(
+    "click",
+    () => {
+        elements.csvFileInput.value = "";
+        elements.csvFileInput.click();
+    }
+);
+
+elements.csvFileInput.addEventListener(
+    "change",
+    event => {
+        const file =
+            event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const reader =
+            new FileReader();
+
+        reader.onload = loadEvent => {
+            importCSVContent(
+                loadEvent.target.result
+            );
+        };
+
+        reader.onerror = () => {
+            showNotification(
+                "The CSV file could not be read.",
+                "danger"
+            );
+        };
+
+        reader.readAsText(file);
+    }
+);
+
+function importCSVContent(csvText) {
+    const activeSession =
+        getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const lines = String(csvText)
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .filter(line => line.trim());
+
+    if (lines.length < 2) {
+        showNotification(
+            "The CSV file does not contain student records.",
+            "warning"
+        );
+
+        return;
+    }
+
+    const headers =
+        parseCSVLine(lines[0])
+            .map(header =>
+                header
+                    .trim()
+                    .toLowerCase()
+            );
+
+    function findHeaderIndex(
+        possibleNames
+    ) {
+        return headers.findIndex(
+            header =>
+                possibleNames.includes(
+                    header
+                )
+        );
+    }
+
+    const columnIndexes = {
+        name: findHeaderIndex([
+            "student name",
+            "name"
+        ]),
+
+        classLevel: findHeaderIndex([
+            "class",
+            "class level"
+        ]),
+
+        English: findHeaderIndex([
+            "english"
+        ]),
+
+        Islamiyat: findHeaderIndex([
+            "islamiyat",
+            "islamiat"
+        ]),
+
+        Urdu: findHeaderIndex([
+            "urdu"
+        ]),
+
+        Pakistan: findHeaderIndex([
+            "pakistan studies",
+            "pak. studies",
+            "pak studies",
+            "pakistan",
+            "pak."
+        ]),
+
+        Chemistry: findHeaderIndex([
+            "chemistry",
+            "chem"
+        ]),
+
+        Physics: findHeaderIndex([
+            "physics"
+        ]),
+
+        Maths: findHeaderIndex([
+            "maths",
+            "mathematics",
+            "math"
+        ]),
+
+        Computer: findHeaderIndex([
+            "computer",
+            "computer science"
+        ]),
+
+        Biology: findHeaderIndex([
+            "biology",
+            "bio"
+        ])
+    };
+
+    if (columnIndexes.name === -1) {
+        showNotification(
+            'CSV must contain a "Student Name" column.',
+            "danger"
+        );
+
+        return;
+    }
+
+    let importedCount = 0;
+    let skippedCount = 0;
+
+    for (
+        let index = 1;
+        index < lines.length;
+        index++
+    ) {
+        const columns =
+            parseCSVLine(lines[index]);
+
+        const studentName =
+            columns[
+                columnIndexes.name
+            ]?.trim();
+
+        if (!studentName) {
+            skippedCount++;
+            continue;
+        }
+
+        const duplicateExists =
+            activeSession.students.some(
+                student =>
+                    student.name
+                        .trim()
+                        .toLowerCase() ===
+                    studentName.toLowerCase()
+            );
+
+        if (duplicateExists) {
+            skippedCount++;
+            continue;
+        }
+
+        const classLevel =
+            columnIndexes.classLevel >= 0
+                ? normalizeClassLevel(
+                      columns[
+                          columnIndexes
+                              .classLevel
+                      ]
+                  )
+                : "O3";
+
+        const grades = {};
+
+        SUBJECTS.forEach(subject => {
+            const columnIndex =
+                columnIndexes[
+                    subject.key
+                ];
+
+            grades[subject.key] =
+                columnIndex >= 0
+                    ? normalizeGrade(
+                          columns[
+                              columnIndex
+                          ]
+                      )
+                    : "-";
+        });
+
+        const finalGrades =
+            applyClassRulesToGrades(
+                classLevel,
+                grades
+            );
+
+        const gpa =
+            calculateGPA(finalGrades);
+
+        if (gpa === null) {
+            skippedCount++;
+            continue;
+        }
+
+        activeSession.students.push({
+            id: generateId("student"),
+            name: studentName,
+            classLevel,
+            grades: finalGrades,
+            gpa,
+            createdAt:
+                new Date().toISOString(),
+            updatedAt:
+                new Date().toISOString()
+        });
+
+        importedCount++;
+    }
+
+    saveSessionsToStorage();
+    renderApplication();
+
+    if (importedCount > 0) {
+        showNotification(
+            `${importedCount} student record${
+                importedCount === 1
+                    ? ""
+                    : "s"
+            } imported successfully.`
+        );
+    }
+
+    if (skippedCount > 0) {
+        showNotification(
+            `${skippedCount} row${
+                skippedCount === 1
+                    ? ""
+                    : "s"
+            } skipped because of missing, invalid, or duplicate data.`,
+            "warning",
+            5000
+        );
+    }
+}
+
+/* ==================================================
+PRINT
+================================================== */
+
+elements.printButton.addEventListener(
+    "click",
+    () => {
+        const activeSession =
+            getActiveSession();
+
+        if (
+            !activeSession ||
+            activeSession.students.length === 0
+        ) {
+            showNotification(
+                "There are no student records to print.",
+                "warning"
+            );
+
+            return;
+        }
+
+        window.print();
+    }
+);
+
+window.addEventListener(
+    "beforeprint",
+    () => {
+        const activeSession =
+            getActiveSession();
+
+        document.title = activeSession
+			? `${appState.settings.schoolName} - ${activeSession.name} - ${activeSession.examName || "Exam"}`
+			: appState.settings.reportTitle;
+    }
+);
+
+window.addEventListener(
+    "afterprint",
+    () => {
+        document.title =
+            appState.settings.reportTitle;
+    }
+);
+
+/* ==================================================
+KEYBOARD SHORTCUTS
+================================================== */
+
+document.addEventListener(
+    "keydown",
+    event => {
+        if (
+            event.ctrlKey &&
+            event.key.toLowerCase() === "s"
+        ) {
+            event.preventDefault();
+
+            saveSessionsToStorage();
+
+            showNotification(
+                "Current data saved."
+            );
+        }
+
+        if (
+            event.ctrlKey &&
+            event.key.toLowerCase() === "n"
+        ) {
+            event.preventDefault();
+
+            elements.newSessionName.value = "";
+			elements.newSessionExamName.value = "";
+
+			openModal(
+				elements.newSessionModal
+			);
+        }
+    }
+);
+
+/* ==================================================
+AUTOMATIC SAVE
+================================================== */
+
+window.addEventListener(
+    "beforeunload",
+    () => {
+        saveSessionsToStorage();
+        saveSettingsToStorage();
+    }
+);
+
+/* ==================================================
+FINAL INITIALIZATION
+================================================== */
+
+initializeApplication();
+</script>
+
+</body>
+
+</html>

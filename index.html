@@ -141,6 +141,7 @@ body::before{
 .loading-card{
     width:min(520px,calc(100% - 32px));
     max-width:520px;
+    max-height:calc(100vh - 40px);
     padding:28px 20px;
     border-radius:24px;
     text-align:center;
@@ -148,11 +149,12 @@ body::before{
     box-shadow:0 28px 80px rgba(0,0,0,0.24);
     border:1px solid rgba(255,255,255,0.18);
     backdrop-filter:blur(12px);
+    overflow-y:auto;
 }
 
 .loading-logo{
-    width:280px;
-    height:280px;
+    width:min(280px,90%);
+    height:auto;
     max-width:100%;
     object-fit:contain;
     margin:0 auto 20px;
@@ -173,8 +175,7 @@ body::before{
     }
 
     .loading-logo{
-        width:200px;
-        height:200px;
+        width:min(220px,90%);
         margin-bottom:16px;
     }
 

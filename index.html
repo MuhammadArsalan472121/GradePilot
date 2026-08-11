@@ -3106,9 +3106,29 @@ const GRADE_VALUES = {
     "-": null
 };
 
+const AS_GRADE_VALUES = {
+    "A": 5,
+    "B": 4.5,
+    "C": 4,
+    "D": 3,
+    "E": 2,
+    "U": 0,
+    "-": null
+};
+
 const GRADE_OPTIONS = [
     "-",
     "A*",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "U"
+];
+
+const AS_GRADE_OPTIONS = [
+    "-",
     "A",
     "B",
     "C",
@@ -3456,7 +3476,8 @@ function normalizeStoredStudent(student) {
             applyClassRulesToGrades(
                 normalizedClass,
                 normalizedGrades
-            )
+            ),
+            normalizedClass
         ),
         createdAt:
             student.createdAt ||
@@ -3584,7 +3605,35 @@ function applyClassRulesToGrades(classLevel, grades) {
     return result;
 }
 
+function getGradeOptionsForClassLevel(classLevel) {
+    const normalizedClass = normalizeClassLevel(
+        classLevel
+    );
+
+    return normalizedClass === "AS"
+        ? AS_GRADE_OPTIONS
+        : GRADE_OPTIONS;
+}
+
+function getGradeScaleForClassLevel(classLevel) {
+    const normalizedClass = normalizeClassLevel(
+        classLevel
+    );
+
+    return normalizedClass === "AS"
+        ? AS_GRADE_VALUES
+        : GRADE_VALUES;
+}
+
 function updateSubjectAvailability() {
+    const currentClass = normalizeClassLevel(
+        elements.classLevel.value
+    );
+
+    const requiredOptions = getGradeOptionsForClassLevel(
+        currentClass
+    );
+
     SUBJECTS.forEach(subject => {
         const select = getSubjectElement(subject.key);
 
@@ -3592,7 +3641,25 @@ function updateSubjectAvailability() {
             return;
         }
 
+        const currentValue = normalizeGrade(
+            select.value
+        );
+
         select.disabled = false;
+        select.innerHTML = "";
+
+        requiredOptions.forEach(grade => {
+            const option = document.createElement("option");
+            option.value = grade;
+            option.textContent = grade;
+            select.appendChild(option);
+        });
+
+        if (requiredOptions.includes(currentValue)) {
+            select.value = currentValue;
+        } else {
+            select.value = "-";
+        }
     });
 }
 
@@ -3600,7 +3667,15 @@ function updateSubjectAvailability() {
 GPA ENGINE
 ================================================== */
 
-function calculateGPA(grades) {
+function calculateGPA(grades, classLevel = "O3") {
+    const normalizedClass = normalizeClassLevel(
+        classLevel
+    );
+
+    const gradeScale = getGradeScaleForClassLevel(
+        normalizedClass
+    );
+
     let total = 0;
     let subjectCount = 0;
 
@@ -3609,9 +3684,12 @@ function calculateGPA(grades) {
             grades?.[subject.key]
         );
 
-        const gpaValue = GRADE_VALUES[grade];
+        const gpaValue = gradeScale[grade];
 
-        if (gpaValue !== null) {
+        if (
+            gpaValue !== undefined &&
+            gpaValue !== null
+        ) {
             total += gpaValue;
             subjectCount++;
         }
@@ -3662,7 +3740,7 @@ function getStudentFormData() {
         name: elements.studentName.value.trim(),
         classLevel,
         grades,
-        gpa: calculateGPA(grades)
+        gpa: calculateGPA(grades, classLevel)
     };
 }
 
@@ -5660,7 +5738,10 @@ function importCSVContent(csvText) {
             );
 
         const gpa =
-            calculateGPA(finalGrades);
+            calculateGPA(
+                finalGrades,
+                classLevel
+            );
 
         if (gpa === null) {
             skippedCount++;

@@ -1176,6 +1176,50 @@ TABLE
 SUMMARY SECTION
 ================================================== */
 
+.subject-wise-panel{
+
+    display:none;
+    margin-top:20px;
+
+}
+
+.subject-wise-panel.show{
+
+    display:block;
+
+}
+
+.subject-wise-panel .panel-subtitle{
+
+    margin-bottom:12px;
+    color:var(--text-muted);
+    font-size:12px;
+
+}
+
+.subject-wise-table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+.subject-wise-table th,
+.subject-wise-table td {
+
+    padding:10px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+
+}
+
+.subject-wise-table th{
+
+    color:#ffffff;
+    background:var(--primary);
+
+}
+
 .summary-grid{
 
     display:grid;
@@ -2431,6 +2475,40 @@ PRINT STYLES
 
                     </div>
 
+                    <div class="panel-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            id="subjectWiseGPAButton">
+
+                            <i class="fa-solid fa-list"></i>
+                            Subject-wise GPA
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            id="addTeacherButton">
+
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            Add Teacher
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            id="downloadSummaryButton">
+
+                            <i class="fa-solid fa-download"></i>
+                            Download Summary
+
+                        </button>
+
+                    </div>
+
                 </div>
 
                 <div class="panel-body">
@@ -2460,6 +2538,18 @@ PRINT STYLES
                                     </span>
 
                                     <strong id="summaryClassAverage">
+                                        0.00
+                                    </strong>
+
+                                </li>
+
+                                <li>
+
+                                    <span>
+                                        Overall GPA
+                                    </span>
+
+                                    <strong id="summaryOverallGPA">
                                         0.00
                                     </strong>
 
@@ -2631,6 +2721,40 @@ PRINT STYLES
                             </div>
 
                         </div>
+
+                    </div>
+
+                    <div
+                        class="subject-wise-panel"
+                        id="subjectWisePanel">
+
+                        <div class="panel-subtitle">
+
+                            <label class="form-label" for="subjectWiseClassFilter">
+                                Select Class
+                            </label>
+
+                            <select class="form-control" id="subjectWiseClassFilter" style="width:220px; margin-top:8px;">
+                                <option value="O1">O1</option>
+                                <option value="O2">O2</option>
+                                <option value="O3">O3</option>
+                                <option value="AS">AS</option>
+                                <option value="A2">A2</option>
+                            </select>
+
+                        </div>
+
+                        <table class="subject-wise-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>GPA</th>
+                                    <th>Teacher</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectWiseTableBody">
+                            </tbody>
+                        </table>
 
                     </div>
 
@@ -3068,6 +3192,125 @@ PRINT STYLES
 
 </div>
 
+<!-- Subject Teacher Assignment Modal -->
+
+<div
+    class="modal-overlay"
+    id="teacherAssignmentModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Add Subject Teacher
+            </h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal="teacherAssignmentModal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label
+                    class="form-label"
+                    for="teacherClassLevel">
+
+                    Class Level
+
+                </label>
+
+                <select class="form-control" id="teacherClassLevel">
+                    <option value="O1">O1</option>
+                    <option value="O2">O2</option>
+                    <option value="O3">O3</option>
+                    <option value="AS">AS</option>
+                    <option value="A2">A2</option>
+                </select>
+
+            </div>
+
+            <div class="form-group" style="margin-top:16px;">
+
+                <label
+                    class="form-label"
+                    for="teacherSubject">
+
+                    Subject
+
+                </label>
+
+                <select class="form-control" id="teacherSubject">
+                    <option value="English">English</option>
+                    <option value="Islamiyat">Islamiyat</option>
+                    <option value="Urdu">Urdu</option>
+                    <option value="Pakistan">Pakistan Studies</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Maths">Mathematics</option>
+                    <option value="Computer">Computer Science</option>
+                    <option value="Biology">Biology</option>
+                </select>
+
+            </div>
+
+            <div class="form-group" style="margin-top:16px;">
+
+                <label
+                    class="form-label"
+                    for="teacherNameInput">
+
+                    Teacher Name
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="teacherNameInput"
+                    placeholder="Enter teacher name">
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal="teacherAssignmentModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="saveTeacherButton">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Teacher
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 <!-- Notification Area -->
 
 <div
@@ -3239,9 +3482,23 @@ const elements = {
 
     summaryTotalStudents: document.getElementById("summaryTotalStudents"),
     summaryClassAverage: document.getElementById("summaryClassAverage"),
+    summaryOverallGPA: document.getElementById("summaryOverallGPA"),
     summaryHighestGPA: document.getElementById("summaryHighestGPA"),
     summaryLowestGPA: document.getElementById("summaryLowestGPA"),
     summaryTopStudent: document.getElementById("summaryTopStudent"),
+
+    subjectWiseGPAButton: document.getElementById("subjectWiseGPAButton"),
+    addTeacherButton: document.getElementById("addTeacherButton"),
+    downloadSummaryButton: document.getElementById("downloadSummaryButton"),
+    subjectWisePanel: document.getElementById("subjectWisePanel"),
+    subjectWiseClassFilter: document.getElementById("subjectWiseClassFilter"),
+    subjectWiseTableBody: document.getElementById("subjectWiseTableBody"),
+
+    teacherAssignmentModal: document.getElementById("teacherAssignmentModal"),
+    teacherClassLevel: document.getElementById("teacherClassLevel"),
+    teacherSubject: document.getElementById("teacherSubject"),
+    teacherNameInput: document.getElementById("teacherNameInput"),
+    saveTeacherButton: document.getElementById("saveTeacherButton"),
 
     distributionAStar: document.getElementById("distributionAStar"),
     distributionA: document.getElementById("distributionA"),
@@ -3444,6 +3701,9 @@ function normalizeStoredSession(session) {
         createdAt:
             session.createdAt ||
             new Date().toISOString(),
+
+        teacherAssignments:
+            session.teacherAssignments || {},
 
         students: Array.isArray(session.students)
             ? session.students.map(normalizeStoredStudent)
@@ -4015,6 +4275,7 @@ function renderApplication() {
     renderCurrentSessionInformation();
     renderStudentTable();
     renderStatistics();
+    renderSubjectWiseReport();
 }
 /* ==================================================
 PART 3
@@ -4099,6 +4360,119 @@ function renderCurrentSessionInformation() {
     }
 }
 
+function renderSubjectWiseReport() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession || !elements.subjectWiseTableBody) {
+        return;
+    }
+
+    const filterValue =
+        normalizeClassLevel(
+            elements.subjectWiseClassFilter?.value || "O3"
+        );
+
+    const selectedStudents =
+        activeSession.students.filter(student => {
+            return normalizeClassLevel(
+                student.classLevel
+            ) === filterValue;
+        });
+
+    const gradeScale = getGradeScaleForClassLevel(
+        filterValue
+    );
+
+    elements.subjectWiseTableBody.innerHTML = "";
+
+    SUBJECTS.forEach(subject => {
+        const subjectGrades = selectedStudents
+            .map(student => normalizeGrade(
+                student.grades?.[subject.key]
+            ))
+            .filter(grade => {
+                const value = gradeScale[grade];
+                return value !== undefined && value !== null;
+            });
+
+        const total = subjectGrades.reduce(
+            (sum, grade) => sum + gradeScale[grade],
+            0
+        );
+
+        const subjectGPA =
+            subjectGrades.length > 0
+                ? roundGPA(total / subjectGrades.length)
+                : null;
+
+        const row = document.createElement("tr");
+
+        const subjectCell = document.createElement("td");
+        subjectCell.textContent = subject.label;
+
+        const gpaCell = document.createElement("td");
+        gpaCell.textContent = subjectGPA === null
+            ? "-"
+            : formatGPA(subjectGPA);
+
+        const teacherCell = document.createElement("td");
+        const assignment =
+            activeSession.teacherAssignments?.[filterValue]?.[subject.key];
+
+        teacherCell.textContent = assignment || "Not Assigned";
+
+        row.appendChild(subjectCell);
+        row.appendChild(gpaCell);
+        row.appendChild(teacherCell);
+
+        elements.subjectWiseTableBody.appendChild(row);
+    });
+}
+
+function saveTeacherAssignment() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const classLevel = normalizeClassLevel(
+        elements.teacherClassLevel.value
+    );
+
+    const subjectKey = elements.teacherSubject.value;
+    const teacherName = elements.teacherNameInput.value.trim();
+
+    if (!teacherName) {
+        showNotification(
+            "Please enter a teacher name.",
+            "warning"
+        );
+
+        elements.teacherNameInput.focus();
+        return;
+    }
+
+    if (!activeSession.teacherAssignments) {
+        activeSession.teacherAssignments = {};
+    }
+
+    if (!activeSession.teacherAssignments[classLevel]) {
+        activeSession.teacherAssignments[classLevel] = {};
+    }
+
+    activeSession.teacherAssignments[classLevel][subjectKey] = teacherName;
+
+    saveSessionsToStorage();
+    closeModal(elements.teacherAssignmentModal);
+
+    renderSubjectWiseReport();
+    showNotification(
+        "Teacher assignment saved.",
+        "success"
+    );
+}
+
 /* ==================================================
 CREATE SESSION
 ================================================== */
@@ -4152,6 +4526,7 @@ function createSession() {
     name,
     examName,
     createdAt: new Date().toISOString(),
+    teacherAssignments: {},
     students: []
 	};
 
@@ -4751,6 +5126,7 @@ function calculateSessionStatistics() {
     const emptyStatistics = {
         totalStudents: 0,
         classAverage: null,
+        overallGPA: null,
         highestGPA: null,
         lowestGPA: null,
         topStudent: "-",
@@ -4819,6 +5195,11 @@ function calculateSessionStatistics() {
         0
     );
 
+    const overallWeightedGPA =
+        calculateSessionOverallGPA(
+            activeSession.students
+        );
+
     return {
         totalStudents:
             activeSession.students.length,
@@ -4830,6 +5211,8 @@ function calculateSessionStatistics() {
                           validGPAs.length
                   )
                 : null,
+
+        overallGPA: overallWeightedGPA,
 
         highestGPA:
             validGPAs.length > 0
@@ -4848,6 +5231,50 @@ function calculateSessionStatistics() {
 
         distribution
     };
+}
+
+function calculateSessionOverallGPA(students) {
+    if (!Array.isArray(students) || students.length === 0) {
+        return null;
+    }
+
+    let weightedGradeTotal = 0;
+    let availableGradeCount = 0;
+
+    students.forEach(student => {
+        const classLevel = normalizeClassLevel(
+            student.classLevel
+        );
+
+        const gradeScale = getGradeScaleForClassLevel(
+            classLevel
+        );
+
+        SUBJECTS.forEach(subject => {
+            const grade = normalizeGrade(
+                student.grades?.[subject.key]
+            );
+
+            const gradeValue = gradeScale[grade];
+
+            if (
+                gradeValue !== undefined &&
+                gradeValue !== null
+            ) {
+                weightedGradeTotal += gradeValue;
+                availableGradeCount++;
+            }
+        });
+    });
+
+    if (availableGradeCount === 0) {
+        return null;
+    }
+
+    return roundGPA(
+        weightedGradeTotal /
+            availableGradeCount
+    );
 }
 
 /* ==================================================
@@ -4891,6 +5318,11 @@ function renderStatistics() {
     updateText(
         elements.summaryClassAverage,
         formatGPA(stats.classAverage)
+    );
+
+    updateText(
+        elements.summaryOverallGPA,
+        formatGPA(stats.overallGPA)
     );
 
     updateText(
@@ -5412,6 +5844,149 @@ function createSafeFileName(value) {
 /* ==================================================
 CSV EXPORT
 ================================================== */
+
+function exportResultSummaryDetails() {
+    const activeSession = getActiveSession();
+
+    if (!activeSession) {
+        return;
+    }
+
+    const stats = calculateSessionStatistics();
+
+    const summaryRows = [
+        ["Session", activeSession.name || ""],
+        ["Exam Name", activeSession.examName || "Not Selected"],
+        ["Total Students", String(stats.totalStudents || 0)],
+        ["Class Average GPA", formatGPA(stats.classAverage)],
+        ["Overall GPA", formatGPA(stats.overallGPA)],
+        ["Highest GPA", formatGPA(stats.highestGPA)],
+        ["Lowest GPA", formatGPA(stats.lowestGPA)],
+        ["Top Student", stats.topStudent || "-"],
+        ["A* Distribution", String(stats.distribution["A*"] || 0)],
+        ["A Distribution", String(stats.distribution["A"] || 0)],
+        ["B Distribution", String(stats.distribution["B"] || 0)],
+        ["C Distribution", String(stats.distribution["C"] || 0)],
+        ["D Distribution", String(stats.distribution["D"] || 0)],
+        ["E Distribution", String(stats.distribution["E"] || 0)],
+        ["U Distribution", String(stats.distribution["U"] || 0)],
+        ["Not Taken", String(stats.distribution["-"] || 0)]
+    ];
+
+    const classLevels = ["O1", "O2", "O3", "AS", "A2"];
+
+    summaryRows.push([]);
+    summaryRows.push(["Subject-wise GPA Summary"]);
+    summaryRows.push(["Class", "Subject", "GPA", "Teacher"]);
+
+    classLevels.forEach(classLevel => {
+        const filterValue = normalizeClassLevel(classLevel);
+        const selectedStudents = activeSession.students.filter(student => {
+            return normalizeClassLevel(student.classLevel) === filterValue;
+        });
+
+        const gradeScale = getGradeScaleForClassLevel(filterValue);
+
+        SUBJECTS.forEach(subject => {
+            const subjectGrades = selectedStudents
+                .map(student => normalizeGrade(student.grades?.[subject.key]))
+                .filter(grade => {
+                    const value = gradeScale[grade];
+                    return value !== undefined && value !== null;
+                });
+
+            const total = subjectGrades.reduce(
+                (sum, grade) => sum + gradeScale[grade],
+                0
+            );
+
+            const subjectGPA =
+                subjectGrades.length > 0
+                    ? roundGPA(total / subjectGrades.length)
+                    : null;
+
+            const assignment =
+                activeSession.teacherAssignments?.[filterValue]?.[subject.key];
+
+            summaryRows.push([
+                classLevel,
+                subject.label,
+                subjectGPA === null ? "-" : formatGPA(subjectGPA),
+                assignment || "Not Assigned"
+            ]);
+        });
+    });
+
+    const csvContent =
+        "\uFEFF" +
+        summaryRows
+            .map(row => row.map(escapeCSVValue).join(","))
+            .join("\n");
+
+    const filename =
+        createSafeFileName(
+            `${activeSession.name || "Session"}_${activeSession.examName || "Summary"}`
+        ) + "_Result_Summary.csv";
+
+    downloadTextFile(
+        csvContent,
+        filename,
+        "text/csv;charset=utf-8;"
+    );
+
+    showNotification(
+        "Result Summary exported successfully."
+    );
+}
+
+elements.subjectWiseGPAButton.addEventListener(
+    "click",
+    () => {
+        const panel = elements.subjectWisePanel;
+
+        if (panel) {
+            panel.classList.toggle("show");
+        }
+
+        renderSubjectWiseReport();
+    }
+);
+
+elements.addTeacherButton.addEventListener(
+    "click",
+    () => {
+        if (elements.teacherClassLevel) {
+            elements.teacherClassLevel.value = normalizeClassLevel(
+                elements.classLevel?.value || "O3"
+            );
+        }
+
+        if (elements.teacherSubject) {
+            elements.teacherSubject.value = "English";
+        }
+
+        if (elements.teacherNameInput) {
+            elements.teacherNameInput.value = "";
+        }
+
+        openModal(elements.teacherAssignmentModal);
+    }
+);
+
+elements.saveTeacherButton.addEventListener(
+    "click",
+    saveTeacherAssignment
+);
+
+elements.subjectWiseClassFilter.addEventListener(
+    "change",
+    renderSubjectWiseReport
+);
+
+elements.downloadSummaryButton.addEventListener(
+    "click",
+    exportResultSummaryDetails
+);
 
 function exportCurrentSessionCSV() {
     const activeSession =
